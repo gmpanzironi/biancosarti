@@ -63,6 +63,10 @@ static void midi_in(void)
             case 89: par_midi(P_DDEPTH, d2, 0); break;
             case 90: par_midi(P_DTIME, d2, 0); break;
             case 91: par_midi(P_REV, d2, 0); break;
+            case 102: par_midi(P_ARP, d2, NARP); break;
+            case 103: par[P_ATEMPO] = (uint8_t)((d2 * 200u + 63u) / 127u); ui_par++; break;
+            case 104: par_midi(P_AOCT, d2, 3); break;
+            case 105: par_midi(P_AGATE, d2, 0); break;
             default: break;
             }
         }
@@ -96,7 +100,7 @@ void app_panic(void)
 }
 
 /* --------------------------------------------------------------- settings --- */
-#define SET_MAGIC 0x32534342u            /* "BCS2" */
+#define SET_MAGIC 0x33534342u            /* "BCS3" */
 typedef struct {
     uint32_t magic;
     uint8_t par[NPAR];
@@ -107,8 +111,8 @@ static settings_t set;
 static int32_t octave;
 static uint8_t dirty;
 
-static const uint8_t PDEF[NPAR] = {V_CP, 0, 0, 55, 45, 0, 40, 30, 0, 35, 55, 22, 50, 50, 50, 50};
-static const uint8_t PMAX[NPAR] = {NVOICES - 1, 100, 2, 100, 100, 2, 100, 100, 2, 100, 100, 100, 100, 100, 100, 100};
+static const uint8_t PDEF[NPAR] = {V_CP, 0, 0, 55, 45, 0, 40, 30, 0, 35, 55, 22, 50, 50, 50, 50, ARP_OFF, 70, 0, 50};
+static const uint8_t PMAX[NPAR] = {NVOICES - 1, 100, 2, 100, 100, 2, 100, 100, 2, 100, 100, 100, 100, 100, 100, 100, NARP - 1, 200, 2, 100};
 
 void app_init(void)
 {
@@ -136,9 +140,10 @@ static int settings_save(void)
 /* ------------------------------------------------------------------ pages --- */
 static const char *const VNAME[NVOICES] = {"YAMAHA CP70", "JUNO 106", "RHODES MARK I", "WURLITZER", "PIANET T", "HAMMOND B-3", "MINIMOOG",
                                             "PROPHET-5"};
-static const char *const SWN[3][3] = {{"OFF", "TREM", "WAH"}, {"OFF", "CHORUS", "PHASER"}, {"OFF", "DIGITAL", "ANALOG"}};
+static const char *const SWN[4][NARP] = {{"OFF", "TREM", "WAH"}, {"OFF", "CHORUS", "PHASER"}, {"OFF", "DIGITAL", "ANALOG"},
+                                         {"OFF", "UP", "DOWN", "UP-DN", "RANDOM"}};
 #define NONE 255u
-enum { PG_MAIN, PG_TREM, PG_CHOR, PG_DLY, PG_TONE, PG_GLO, NPG };
+enum { PG_MAIN, PG_TREM, PG_CHOR, PG_DLY, PG_TONE, PG_GLO, PG_ARP, NPG };
 static const struct {
     const char *title;
     uint8_t p[4];
@@ -150,6 +155,7 @@ static const struct {
     {"DELAY / REVERB", {P_DLY, P_DDEPTH, P_DTIME, P_REV}, {"TYPE", "DEPTH", "TIME", "REVERB"}},
     {"VOICE", {P_TONE, P_DECAY, P_TOUCH, P_DRIVE}, {"TONE", "DECAY", "TOUCH", "DRIVE"}},
     {"GLOBAL", {P_TUNE, NONE, NONE, NONE}, {"TUNE", "", "", ""}},
+    {"ARPEGGIO", {P_ARP, P_ATEMPO, P_AOCT, P_AGATE}, {"TYPE", "TEMPO", "OCTAVES", "GATE"}},   /* where has_arp() */
 };
 static struct {
     uint32_t keys, btn, page, msg_until, ui_par, touched[4], frame_at;
@@ -182,7 +188,7 @@ static void int_text(int32_t v, char *b)
         *b++ = t[--n];
     *b = 0;
 }
-static int sw_row(uint32_t p) { return p == P_TREM ? 0 : p == P_CHOR ? 1 : p == P_DLY ? 2 : -1; }
+static int sw_row(uint32_t p) { return p == P_TREM ? 0 : p == P_CHOR ? 1 : p == P_DLY ? 2 : p == P_ARP ? 3 : -1; }
 static void par_text(uint32_t p, char *t)
 {
     int s = sw_row(p);
@@ -199,7 +205,7 @@ static void par_text(uint32_t p, char *t)
         if (p == P_TUNE)
             text_cat(t, " ct");
     } else
-        int_text(par[p], t);
+        int_text(p == P_ATEMPO ? (int32_t)(BPM0 + par[p]) : p == P_AOCT ? par[p] + 1 : par[p], t);
 }
 
 void app_say(const char *a, const char *b)
@@ -240,7 +246,7 @@ static void speak(void)
 static void par_turn(uint32_t p, const char *name, int32_t e)
 {
     char t[16];
-    int sw = sw_row(p) >= 0;
+    int sw = sw_row(p) >= 0 || p == P_AOCT;
     par[p] = (uint8_t)clamp((int32_t)par[p] + (sw ? (e > 0 ? 1 : -1) : e * 2), 0, PMAX[p]);
     dirty = 1;
     par_text(p, t);
@@ -260,7 +266,7 @@ static void page_go(uint32_t p)
 }
 static void sw_next(uint32_t p, const char *name)      /* ARP, SEQ, REC: the effect's lever */
 {
-    par[p] = (uint8_t)((par[p] + 1u) % 3u);
+    par[p] = (uint8_t)((par[p] + 1u) % (PMAX[p] + 1u));
     dirty = 1;
     app_say(name, SWN[sw_row(p)][par[p]]);
 }
@@ -302,7 +308,13 @@ static void input(void)
         case B_FX: page_go(PG_DLY); break;
         case B_ENV: page_go(PG_TONE); break;
         case B_GLO: page_go(PG_GLO); break;
-        case B_ARP: sw_next(P_TREM, "TREM / WAH"); break;
+        case B_ARP:                      /* the arpeggio, where there is one: its knobs come up with it */
+            if (has_arp(par[P_VOICE])) {
+                sw_next(P_ARP, "ARP");
+                ui.page = par[P_ARP] ? PG_ARP : ui.page == PG_ARP ? PG_MAIN : ui.page;
+            } else
+                sw_next(P_TREM, "TREM / WAH");
+            break;
         case B_SEQ: sw_next(P_CHOR, "CHORUS"); break;
         case B_REC: sw_next(P_DLY, "DELAY"); break;
         case B_PLAY: ped_latch = !ped_latch; app_say(par[P_VOICE] == V_HAM ? "ROTOR" : "SUSTAIN", par[P_VOICE] == V_HAM ? (ped_latch ? "FAST" : "SLOW") : ped_latch ? "ON" : "OFF"); break;
@@ -324,7 +336,8 @@ static void input(void)
     if ((e = plat_enc(EN_PRESET)) != 0)
         voice_pick((int32_t)par[P_VOICE] + (e > 0 ? 1 : -1));
     if ((e = plat_enc(EN_SELECT)) != 0) {
-        ui.page = (uint32_t)(((int32_t)ui.page + (e > 0 ? 1 : -1) + NPG) % NPG);
+        int32_t np = has_arp(par[P_VOICE]) ? NPG : PG_ARP;
+        ui.page = (uint32_t)(((int32_t)ui.page + (e > 0 ? 1 : -1) + np) % np);
         memset(ui.touched, 0, sizeof ui.touched);
         app_say("PAGE", PG[ui.page].title);
     }
@@ -342,16 +355,20 @@ static void input(void)
         par_turn(p, PG[ui.page].n[k], e);
         ui.touched[k] = plat_ms() + 1300u;
     }
+    if (ui.page == PG_ARP && !has_arp(par[P_VOICE])) {
+        ui.page = PG_MAIN;
+        ui.redraw = 1;
+    }
     if (ui_par != ui.ui_par) {
         ui.ui_par = ui_par;
         ui.redraw = 1;
     }
     ui.keys = keys;
     ui.btn = btn;
-    lit = (btn & (1u << B_SEL)) | (dirty ? 1u << B_SAVE : 0u) | (par[P_TREM] ? 1u << B_ARP : 0u)
+    lit = (btn & (1u << B_SEL)) | (dirty ? 1u << B_SAVE : 0u) | (par[has_arp(par[P_VOICE]) ? P_ARP : P_TREM] ? 1u << B_ARP : 0u)
           | (par[P_CHOR] ? 1u << B_SEQ : 0u) | (par[P_DLY] ? 1u << B_REC : 0u) | (ped_latch ? 1u << B_PLAY : 0u);
     lit |= ui.page == PG_TREM ? 1u << B_LFO : ui.page == PG_CHOR ? 1u << B_EDIT : ui.page == PG_DLY ? 1u << B_FX
-           : ui.page == PG_TONE ? 1u << B_ENV : ui.page == PG_GLO ? 1u << B_GLO : 1u << B_HOME;
+           : ui.page == PG_TONE ? 1u << B_ENV : ui.page == PG_GLO ? 1u << B_GLO : ui.page == PG_ARP ? 0u : 1u << B_HOME;
     plat_glow(1);
     plat_leds(lit, keys);
 }
@@ -438,7 +455,8 @@ static void draw_foot(void)
             continue;
         s = sw_row(p);
         on = p == P_TDEPTH || p == P_TRATE ? par[P_TREM] : p == P_CDEPTH || p == P_CRATE ? par[P_CHOR]
-             : p == P_DDEPTH || p == P_DTIME ? par[P_DLY] : 1u;
+             : p == P_DDEPTH || p == P_DTIME ? par[P_DLY]
+             : p == P_ATEMPO || p == P_AOCT || p == P_AGATE ? par[P_ARP] : 1u;
         lab = PG[ui.page].n[k];
         if (ui.page == PG_MAIN && p == P_TDEPTH && par[P_TREM] == 2u)
             lab = "WAH";
@@ -457,7 +475,7 @@ static void draw_foot(void)
             cv_rect(d < 0 ? x + 25 + d : x + 25, 44, d < 0 ? -d : d, 3, RED);
             cv_rect(x + 24, 42, 2, 7, IVORY);
         } else if (on)
-            cv_rect(x, 44, s >= 0 ? par[p] * 25 : par[p] / 2, 3, RED);
+            cv_rect(x, 44, p == P_AOCT ? (par[p] + 1) * 50 / 3 : par[p] * 50 / PMAX[p], 3, RED);
     }
     cv_blit(0, 188);
 }
@@ -526,7 +544,7 @@ void app_frame(void)
 int app_expect(const char *what, int *got)
 {
     static const char *const N[NPAR] = {"voice", "drive", "trem", "tdepth", "trate", "chor", "cdepth", "crate", "dly",
-                                        "ddepth", "dtime", "rev", "tone", "decay", "touch", "tune"};
+                                        "ddepth", "dtime", "rev", "tone", "decay", "touch", "tune", "arp", "tempo", "arpoct", "gate"};
     uint32_t i;
     for (i = 0; i < NPAR; i++)
         if (!strcmp(what, N[i])) {

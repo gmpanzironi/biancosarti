@@ -394,7 +394,7 @@ static int32_t note_fold(int32_t note)
         note -= 12;
     return note;
 }
-void voice_start(int32_t note, uint32_t vel127)
+static void play_start(int32_t note, uint32_t vel127)
 {
     note = note_fold(note);
     if (par[P_VOICE] == V_MOOG) {
@@ -421,7 +421,7 @@ static void voice_damp(voice_t *p)
     p->nza = 0.10f;
     p->nzg = t60(0.035f);
 }
-void voice_up(int32_t note)
+static void play_up(int32_t note, uint32_t ped)
 {
     uint32_t i, k = 0, top;
     note = note_fold(note);
@@ -437,16 +437,141 @@ void voice_up(int32_t note)
     for (i = 0; i < NV; i++)
         if (vo[i].on && vo[i].held && vo[i].note == note) {
             vo[i].held = 0;
-            if (pedal && vo[i].type != V_HAM)               /* (the organ's pedal is its rotor's speed) */
+            if (ped && vo[i].type != V_HAM)               /* (the organ's pedal is its rotor's speed) */
                 vo[i].sus = 1;
             else
                 voice_damp(&vo[i]);
         }
 }
+
+/* ---- the synthesizers' arpeggiator: the keys held, from the lowest, over one to three octaves. The pedal
+ * keeps them when the hands go, until the next chord. A gate wide open ties the notes, and the Minimoog glides */
+static struct {
+    uint8_t note[16], vel[16], down[16];
+    uint32_t n, pos, on;                 /* on: the voice it plays + 1 */
+    int32_t cur;                         /* the note sounding; -1 none */
+    float t, off;                        /* samples to the next step, and to this note's end */
+} arp = {.cur = -1};
+static void arp_hush(void)
+{
+    if (arp.cur >= 0)
+        play_up(arp.cur, 0);
+    arp.cur = -1;
+}
+static void arp_trim(void)               /* forget the notes no finger holds */
+{
+    uint32_t i, k = 0;
+    for (i = 0; i < arp.n; i++)
+        if (arp.down[i]) {
+            arp.note[k] = arp.note[i];
+            arp.vel[k] = arp.vel[i];
+            arp.down[k++] = 1;
+        }
+    arp.n = k;
+}
+static void arp_key(int32_t note, uint32_t vel)
+{
+    uint32_t i, j, any = 0;
+    for (i = 0; i < arp.n; i++)
+        any |= arp.down[i];
+    if (!any)                            /* a new chord, from its first note */
+        arp.n = arp.pos = 0, arp.t = 0.0f;
+    for (i = 0; i < arp.n && arp.note[i] < note; i++)
+        ;
+    if (i < arp.n && arp.note[i] == note) {
+        arp.vel[i] = (uint8_t)vel;
+        arp.down[i] = 1;
+        return;
+    }
+    if (arp.n >= 16u)
+        return;
+    for (j = arp.n++; j > i; j--) {
+        arp.note[j] = arp.note[j - 1u];
+        arp.vel[j] = arp.vel[j - 1u];
+        arp.down[j] = arp.down[j - 1u];
+    }
+    arp.note[i] = (uint8_t)note;
+    arp.vel[i] = (uint8_t)vel;
+    arp.down[i] = 1;
+}
+static void arp_run(uint32_t n)          /* before each n samples */
+{
+    uint32_t want = par[P_ARP] && has_arp(par[P_VOICE]) ? par[P_VOICE] + 1u : 0u, len, p, i;
+    float step;
+    int32_t note;
+    if (want != arp.on) {                /* switched, or another instrument */
+        arp_hush();
+        if (want) {                      /* what the keys were holding goes to the arpeggio */
+            for (i = 0; i < NV; i++)
+                if (vo[i].on && (vo[i].held || vo[i].sus))
+                    voice_damp(&vo[i]);
+            mono.n = 0;
+        }
+        if (!arp.on || !want)
+            arp_trim();
+        arp.on = want;
+        arp.pos = 0;
+        arp.t = 0.0f;
+    }
+    if (!want)
+        return;
+    if (!arp.n) {
+        arp_hush();
+        return;
+    }
+    arp.t -= (float)n;
+    arp.off -= (float)n;
+    if (arp.cur >= 0 && arp.off <= 0.0f && par[P_AGATE] < 100u)
+        arp_hush();
+    if (arp.t > 0.0f)
+        return;
+    step = SR * 15.0f / (float)(BPM0 + par[P_ATEMPO]);
+    arp.t = arp.t < -(float)n ? step : arp.t + step;        /* (the fraction carries on: the tempo is exact) */
+    arp.off = step * (0.08f + 0.0085f * (float)par[P_AGATE]);
+    len = arp.n * (par[P_AOCT] + 1u);
+    if (par[P_ARP] == ARP_RANDOM) {
+        p = (uint32_t)((0.5f + 0.4999f * frand()) * (float)len);
+        if (len > 1u && p == arp.pos)    /* never the same one twice running */
+            p = (p + 1u) % len;
+        arp.pos = p;
+    } else {
+        uint32_t turn = par[P_ARP] == ARP_UPDOWN && len > 1u ? 2u * len - 2u : len;
+        p = arp.pos % turn;
+        arp.pos = p + 1u;
+        p = p >= len ? turn - p : p;
+        p = par[P_ARP] == ARP_DOWN ? len - 1u - p : p;
+    }
+    note = note_fold(arp.note[p % arp.n] + 12 * (int32_t)(p / arp.n));
+    if (arp.cur == note)
+        arp_hush();
+    play_start(note, arp.vel[p % arp.n]);
+    if (arp.cur >= 0)
+        play_up(arp.cur, 0);             /* tied: the old one goes once the new one has come */
+    arp.cur = note;
+}
+void voice_start(int32_t note, uint32_t vel127)
+{
+    arp_key(note, vel127);
+    if (!arp.on)
+        play_start(note, vel127);
+}
+void voice_up(int32_t note)
+{
+    uint32_t i;
+    for (i = 0; i < arp.n; i++)
+        if (arp.note[i] == note)
+            arp.down[i] = 0;
+    if (!arp.on || !pedal)
+        arp_trim();
+    if (!arp.on)
+        play_up(note, pedal);
+}
 void pedal_set(uint32_t on)
 {
     uint32_t i;
     pedal = on;
+    if (!on)
+        arp_trim();
     if (!on)
         for (i = 0; i < NV; i++)
             if (vo[i].on && vo[i].sus)
@@ -459,6 +584,8 @@ void voices_off(void)
         if (vo[i].on)
             voice_damp(&vo[i]);
     mono.n = 0;
+    arp.n = 0;
+    arp.cur = -1;
     pedal = 0;
 }
 
@@ -924,6 +1051,7 @@ void ep_render(int32_t *lr, uint32_t n, float gain)
             popl *= 0.985f;
             popr *= 0.985f;
         }
+        arp_run(m);
         voices_run(bl, br, m);
         for (j = 0; j < m; j++) {
             bl[j] *= 0.52f;
@@ -955,6 +1083,8 @@ void ep_panic(void)
     for (i = 0; i < NV; i++)
         vo[i].on = 0;
     mono.n = 0;
+    arp.n = 0;
+    arp.cur = -1;
     memset(&ham, 0, sizeof ham);
     fx_reset();
 }

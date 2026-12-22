@@ -77,7 +77,7 @@ body.full #ex{display:block;position:fixed;z-index:60;right:6px;top:6px;min-heig
 <div><dt><i>PRESETS</i></dt><dd>Changes the instrument.</dd></div>
 <div><dt><i>KNOB1</i>–<i>KNOB4</i></dt><dd>Drive, tremolo or wah, chorus or phaser, reverb. On the other pages they follow the screen.</dd></div>
 <div><dt><i>ALGORITHM</i></dt><dd>Drive, from any page.</dd></div>
-<div><dt><i>ARP</i><i>LFO</i></dt><dd>ARP selects off, tremolo or wah. Tremolo pans the sound left and right on the Rhodes and pulses in mono on the others. LFO opens the page.</dd></div>
+<div><dt><i>ARP</i><i>LFO</i></dt><dd>On the Juno-106, Minimoog and Prophet-5, ARP is the arpeggiator: off, up, down, up and down, random. The knobs set type, tempo, octaves and note length; at full length the Minimoog glides. Latch PLAY and it keeps going without your hands. On the others ARP selects off, tremolo or wah. LFO opens the tremolo page, on every instrument.</dd></div>
 <div><dt><i>SEQ</i><i>EDIT</i></dt><dd>SEQ selects off, chorus or phaser. EDIT opens the page.</dd></div>
 <div><dt><i>REC</i><i>FX</i></dt><dd>REC selects off, digital delay or analog delay. FX opens the page; TIME sets both the time and the repeats.</dd></div>
 <div><dt><i>ENV</i><i>GLO</i></dt><dd>TONE, DECAY and TOUCH, then tuning. TONE opens up the sound, and pulls the drawbars on the Hammond. SELECT scrolls through every page.</dd></div>
@@ -105,7 +105,7 @@ $("gal").innerHTML=INS.map(([n,d],i)=>`<li><button class="ins" data-i="${i}"><im
 const DO={MASTER:["Volume","volume."],SELECT:["Page","scrolls through every page."],PRESETS:["Instrument","changes the instrument."],ALGORITHM:["Drive","drive, from any page."],
 KNOB1:["","drive. On the other pages it follows the screen."],KNOB2:["","tremolo or wah. On the other pages it follows the screen."],KNOB3:["","chorus or phaser. On the other pages it follows the screen."],KNOB4:["","reverb. On the other pages it follows the screen."],
 FX:["Delay","the delay page."],SEL:["Pedal","sustain pedal while you hold it. On the Hammond, fast rotary speaker."],ENV:["Tone","TONE, DECAY and TOUCH."],LFO:["Trem","the tremolo and wah page."],EDIT:["Chorus","the chorus and phaser page."],GLO:["Tune","tuning."],
-HOME:["","back to the first page."],SAVE:["Store","saves sound and effects for next time."],ARP:["Trem on","off, tremolo, wah."],SEQ:["Cho on","off, chorus, phaser."],PLAY:["Pedal","latches the pedal."],REC:["Dly on","off, digital delay, analog delay."],"OCT-":["","one octave down."],"OCT+":["","one octave up."]};
+HOME:["","back to the first page."],SAVE:["Store","saves sound and effects for next time."],ARP:["Arp","the arpeggiator on the Juno, Minimoog and Prophet; tremolo and wah on the others."],SEQ:["Cho on","off, chorus, phaser."],PLAY:["Pedal","latches the pedal."],REC:["Dly on","off, digital delay, analog delay."],"OCT-":["","one octave down."],"OCT+":["","one octave up."]};
 const tell=(b,n)=>{const f=()=>{$("st").textContent=n+": "+DO[n][1]};b.addEventListener("pointerenter",f);b.addEventListener("focus",f);b.addEventListener("pointerdown",f)};
 const put=(el,x,y,w,h)=>{Object.assign(el.style,{left:(x-w/2)/8.6+"%",top:(y-h/2)/5.11+"%",width:w/8.6+"%",height:h/5.11+"%"});dev.append(el)};
 const lab=(t,x,y,c="")=>{const e=document.createElement("div");e.className="lb "+c;e.textContent=t;e.style.left=x/8.6+"%";e.style.top=y/5.11+"%";dev.append(e)};

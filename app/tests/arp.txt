@@ -1,0 +1,101 @@
+wait 3000
+turn PRESET 1
+wait 30
+tap ARP
+wait 30
+expect arp 1
+expect trem 0
+expect page 6
+wait 1500
+shot arp1.png
+midi 90 30 64
+midi 90 34 64
+midi 90 37 64
+wait 100
+wav arp_up.wav
+wait 3000
+wavstop
+tap ARP
+wait 30
+expect arp 2
+wait 1500
+wav arp_down.wav
+wait 2000
+wavstop
+tap ARP
+turn K3 1
+wait 1500
+expect arpoct 1
+shot arp3.png
+wav arp_updown.wav
+wait 3000
+wavstop
+tap ARP
+wait 1500
+expect arp 4
+wav arp_random.wav
+wait 3000
+wavstop
+midi 80 30 00
+midi 80 34 00
+midi 80 37 00
+wait 1500
+expect sounding 0
+tap PLAY
+midi 90 30 64
+midi 90 34 64
+wait 200
+midi 80 30 00
+midi 80 34 00
+wait 1500
+wav arp_hold.wav
+wait 1000
+wavstop
+tap PLAY
+wait 1500
+expect sounding 0
+turn PRESET 5
+wait 30
+expect voice 6
+expect page 0
+tap ARP
+tap ARP
+wait 30
+expect arp 1
+turn K4 60
+wait 30
+expect gate 100
+midi 90 30 64
+midi 90 37 64
+wait 500
+expect sounding 1
+wav arp_moog.wav
+wait 2000
+wavstop
+turn K4 -25
+turn PRESET 1
+wait 1500
+expect voice 7
+expect page 6
+wav arp_proph.wav
+wait 2000
+wavstop
+turn PRESET 1
+wait 1500
+expect voice 0
+expect page 0
+expect sounding 0
+midi 80 30 00
+midi 80 37 00
+tap ARP
+wait 30
+expect trem 1
+expect arp 1
+midi 90 30 64
+midi 90 37 64
+wait 500
+expect sounding 2
+midi 80 30 00
+midi 80 37 00
+wait 2500
+expect sounding 0

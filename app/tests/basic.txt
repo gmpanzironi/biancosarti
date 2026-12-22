@@ -16,6 +16,9 @@ expect voice 1
 turn PRESET -2
 wait 30
 expect voice 7
+turn PRESET -4
+wait 30
+expect voice 3
 tap ARP
 wait 30
 expect trem 1
@@ -38,7 +41,7 @@ wait 30
 expect dirty 0
 reboot
 wait 600
-expect voice 7
+expect voice 3
 expect trem 1
 expect octave 2
 tap PLAY

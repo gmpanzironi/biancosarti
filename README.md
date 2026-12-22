@@ -32,7 +32,8 @@ All go through the same effects: drive, tremolo or wah, chorus or phaser, digita
 | PRESETS | the instrument |
 | KNOB1-KNOB4 | drive, tremolo or wah, chorus or phaser, reverb; on the other pages, what the screen says |
 | ALGORITHM | drive, from any page |
-| ARP, LFO | off / tremolo / wah, and its page |
+| ARP | Juno-106, Minimoog, Prophet-5: the arpeggiator (off / up / down / up and down / random) and its page: type, tempo, octaves, gate. The pedal holds it. The others: off / tremolo / wah |
+| LFO | the tremolo and wah page |
 | SEQ, EDIT | off / chorus / phaser, and its page |
 | REC, FX | off / digital / analog delay, and its page |
 | ENV, GLO | tone, decay and touch; tuning |
