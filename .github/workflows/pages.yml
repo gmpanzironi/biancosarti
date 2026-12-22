@@ -5,7 +5,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'tools/**', '.github/workflows/pages.yml']
   release:
     types: [released]
   workflow_dispatch:
@@ -46,18 +46,10 @@ jobs:
           }
           installer false _site
           installer true _site/beta
-          if [ -d _site/beta ]; then      # say what a beta is, and lead its way back to the front page
-            python3 - <<'PY'
-          import re
-          f = "_site/beta/install/index.html"
-          s = open(f, encoding="utf-8").read()
-          note = ('<p style="border:3px solid #b3261e;padding:12px 14px"><strong>For testers only.</strong> This beta has never '
-                  'run on a real FM-1. Install it at your own risk, and only if you already know how to recover yours.</p>')
-          s, n = re.subn(r"(</h1>)", lambda m: m[1] + note, s, count=1)
-          assert n == 1
-          open(f, "w", encoding="utf-8").write(s)
-          open("_site/beta/index.html", "w").write('<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><a href="../">BIANCOSARTI</a>')
-          PY
+          [ ! -d _site/install ] || python3 tools/skin_installer.py _site/install/index.html ../
+          if [ -d _site/beta ]; then      # it says what a beta is, and its folder leads back to the front page
+            python3 tools/skin_installer.py _site/beta/install/index.html ../../ beta
+            echo '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><a href="../">BIANCOSARTI</a>' > _site/beta/index.html
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

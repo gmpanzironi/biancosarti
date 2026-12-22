@@ -23,4 +23,4 @@ def word(t, name, w):                           # Cinzel (SIL OFL, art/fonts), o
     b = F(200).getbbox(t); s = 200 * w / (b[2] - b[0]) if w else 200 * 25 / (b[3] - b[1]); f = F(s); b = f.getbbox(t)
     m = Image.new('L', (b[2] - b[0] + 4, b[3] - b[1] + 4)); ImageDraw.Draw(m).text((2 - b[0], 2 - b[1]), t, font=f, fill=255)
     a = np.asarray(m) > 95; o = np.zeros(a.shape + (4,), 'u1'); o[a] = (255, 250, 238, 255); Image.fromarray(o).save(OUT + name); print(name, m.size)
-word('BIANCOSARTI', 'titolo.png', 387); word('Eight instruments', 't-strumenti.png', 0); word('The controls', 't-comandi.png', 0); word('Behind the curtain', 't-quinte.png', 0)
+word('BIANCOSARTI', 'titolo.png', 387); word('Eight instruments', 't-strumenti.png', 0); word('The controls', 't-comandi.png', 0); word('Behind the curtain', 't-quinte.png', 0); word('Install it on your FM-1', 't-installa.png', 0)
