@@ -25,6 +25,8 @@ def run(name, voice, notes, first=(), mhz=240, ms=6000):
     return name, mhz, late, rms, max(map(abs, tail))
 jobs = [('silence', 0, []), ('silence, 200 MHz', 0, [], (), 200)]
 for i, n in enumerate(NAMES): jobs += [(n + ', 5 notes', i, CHORD), (n + ', 12 notes, all effects', i, FULL, ALL)]
+# how much is to spare: the heaviest ones on a slower chip, until they are late (they should be, in the end)
+for i in (0, 5, 7): jobs += [(f'{NAMES[i]}, 12 notes, all, {m} MHz', i, FULL, ALL, m) for m in (180, 120, 60)]
 with ThreadPoolExecutor(os.cpu_count()) as p: out = list(p.map(lambda j: run(*j), jobs))
 base = out[0][2]
 for n, mhz, late, rms, pk in out:
