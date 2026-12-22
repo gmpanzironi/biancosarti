@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MPL-2.0
+# Runs a built package in the chip's emulator (joakimeriksson/fm1-emu, strict timing): does it start, and does the sound
+# keep up? Not a test on hardware. By hand, with the number of the run of release.yml that built the package.
+name: Emulator check
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: the build's run number (its id)
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  emulate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run }}
+        run: gh run download "$RUN" --name packages --dir pkg && find pkg -type f
+      - name: The emulator
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libudev-dev pkg-config
+          git init -q emu && cd emu
+          git fetch -q --depth 1 https://github.com/joakimeriksson/fm1-emu c782d1ea02d02b65b957e5b54378220f407d2886
+          git checkout -q FETCH_HEAD
+          cargo build --release -q -p fm1-live
+      - name: Play it
+        run: python3 tests/chip.py emu/target/release/fm1-live "$(find pkg -name 'biancosarti*.fwsc' | head -1)"
