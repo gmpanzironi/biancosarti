@@ -1,6 +1,6 @@
-# BIANCOSARTI
+[![BIANCOSARTI: an FM-1 on a zigzag floor, a white flower and a red curtain behind it](docs/img/cover.png)](https://gmpanzironi.github.io/biancosarti/)
 
-![The FM-1's screen: a turning hologram of a Rhodes](docs/img/screen.png)
+# BIANCOSARTI
 
 Eight classic keyboards for the M-VAVE FM-1. **[Play it in your browser](https://gmpanzironi.github.io/biancosarti/)**.
 
