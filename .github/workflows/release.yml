@@ -35,7 +35,12 @@ jobs:
           flags=(--prerelease=false)
           if [[ "$version" == *-* ]]; then flags=(--prerelease --latest=false); fi
           if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft); then
-            [[ "$draft" == true ]] || { echo 'Refusing to rebuild a public release'; exit 1; }
+            if [[ "$draft" != true ]]; then
+              # a release made on GitHub's page starts out public and empty: back to a draft until its package is in
+              n=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')
+              [[ "$n" == 0 ]] || { echo 'Refusing to rebuild a public release'; exit 1; }
+              gh release edit "$GITHUB_REF_NAME" --draft "${flags[@]}"
+            fi
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
               --title "$TITLE $version" --generate-notes "${flags[@]}"
