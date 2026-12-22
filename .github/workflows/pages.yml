@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # The site: web/ (the page to play BIANCOSARTI on) and, once there is a full release, its installer in install/.
-# Betas are not offered there: they are for testers, from the releases page.
+# A beta's installer goes to beta/install/, which no page links to: it is for testers.
 name: Site
 on:
   push:
@@ -31,16 +31,21 @@ jobs:
         run: |
           set -euo pipefail
           cp -r web _site
-          if tag=$(gh release view --json tagName,isPrerelease --jq 'select(.isPrerelease | not) | .tagName' 2>/dev/null) && [ -n "$tag" ]; then
-            want=$(cat base.lock)
-            git init -q base
-            git -C base fetch -q --depth 1 https://github.com/charlesvestal/fm1-base "$want"
-            git -C base checkout -q FETCH_HEAD
+          want=$(cat base.lock)
+          git init -q base
+          git -C base fetch -q --depth 1 https://github.com/charlesvestal/fm1-base "$want"
+          git -C base checkout -q FETCH_HEAD
+          mkdir -p app/build/emu && cp web/app.wasm app/build/emu/
+          installer() {   # the newest release of a kind, and where its installer goes
+            tag=$(gh release list --exclude-drafts --json tagName,isPrerelease --jq "[.[] | select(.isPrerelease == $1)][0].tagName // empty")
+            [ -n "$tag" ] || return 0
+            rm -rf pkg made
             gh release download "$tag" --pattern '*.fwsc' --dir pkg
-            mkdir -p app/build/emu && cp web/app.wasm app/build/emu/
             python3 base/tools/make_site.py app pkg/*.fwsc "${tag#v}" made
-            cp -r made/install made/firmware made/fonts _site/
-          fi
+            mkdir -p "$2" && cp -r made/install made/firmware made/fonts "$2"/
+          }
+          installer false _site
+          installer true _site/beta
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
