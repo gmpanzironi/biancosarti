@@ -31,6 +31,10 @@ jobs:
         run: |
           set -euo pipefail
           cp -r web _site
+          for f in app.wasm worklet.js; do   # each version under its own address: no browser plays yesterday's sound
+            sed -i "s/\"$f\"/\"$f?v=$(sha256sum web/$f | cut -c1-10)\"/g" _site/index.html
+          done
+          grep -q 'app.wasm?v=' _site/index.html
           want=$(cat base.lock)
           git init -q base
           git -C base fetch -q --depth 1 https://github.com/charlesvestal/fm1-base "$want"
