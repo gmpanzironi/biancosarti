@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* BIANCOSARTI: the panel, the screen, MIDI and the settings. The sound is in ep.h. Part of the unity build
  * (device/unity.c, host/plat_host.c), after the platform: gfx.c and announce.c are in scope. */
-#include <string.h>
+#ifdef PLAT_HOST
+#include <string.h>              /* the FM-1: memset and memcpy are felucca-bsp's (chip/libc.c) */
+#endif
 #include "fastmath.h"
 #include "ep.h"
 #include "names.h"
@@ -396,6 +398,8 @@ void app_input_only(void) { input(); }
 /* 0..39 the instrument's name in the start-up lettering, 40..186 its hologram, 188..239 the four knobs: nothing else. What
  * was just touched and has no knob here shows for a moment in the name's place */
 #include "holo.h"
+static uint32_t len_of(const char *s) { uint32_t n = 0; while (s[n]) n++; return n; }
+static int same(const char *a, const char *b) { while (*a && *a == *b) a++, b++; return *a == *b; }
 #define NIGHT RGB(6, 7, 14)
 #define IVORY RGB(240, 238, 222)
 #define ASH RGB(120, 120, 118)
@@ -451,7 +455,7 @@ static void draw_head(void)
 {
     uint32_t v = par[P_VOICE];
     cv_begin(240, 40, NIGHT);
-    if (plat_ms() < ui.msg_until && strcmp(ui.msg[0], "VOICE") && !on_page()) {
+    if (plat_ms() < ui.msg_until && !same(ui.msg[0], "VOICE") && !on_page()) {
         cv_text(8, 9, &FONT_B, ui.msg[0], IVORY);
         cv_text(232 - text_w(&FONT_B, ui.msg[1]), 9, &FONT_B, ui.msg[1], C_WHITE);
     } else
@@ -480,7 +484,7 @@ static void draw_foot(void)
         cv_text(x, 1, &FONT_XS, lab, now < ui.touched[k] ? IVORY : ASH);
         par_text(p, t);
         if (p == P_DTIME || p == P_TUNE)     /* (the unit goes: no room beside big figures) */
-            t[strlen(t) - 3u] = 0;
+            t[len_of(t) - 3u] = 0;
         if (!on)
             text_cat((t[0] = 0, t), "OFF");
         cv_text(x, text_w(&FONT_M, t) > 54 ? 21 : 15, text_w(&FONT_M, t) > 54 ? &FONT_B : &FONT_M, t, on && (s < 0 || par[p]) ? IVORY : ASH);
