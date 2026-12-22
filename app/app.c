@@ -127,7 +127,7 @@ void app_panic(void)
     uint32_t i;
     for (i = 0; i < NV; i++)
         vo[i].on = 0;
-    memset(&mono, 0, sizeof mono);
+    mono_reset();
     memset(&ham, 0, sizeof ham);
     fx_reset();
 }
