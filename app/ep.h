@@ -36,8 +36,7 @@ void voice_start(int32_t note, uint32_t vel127);
 void voice_up(int32_t note);
 void voices_off(void);
 void pedal_set(uint32_t on);
-void mono_reset(void);
-void voices_run(float *l, float *r, uint32_t n);            /* n <= 32 */
-void fx_run(float *l, float *r, uint32_t n);
+void ep_render(int32_t *lr, uint32_t n, float gain);        /* n stereo samples of 24 bits */
+void ep_panic(void);
 void fx_reset(void);
 float ep_dms(uint32_t p);

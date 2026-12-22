@@ -69,11 +69,10 @@ static void midi_in(void)
     }
 }
 
-static float bl[32], br[32];
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
-    float gain = (float)master_q12 / 4096.0f, lev = 0.0f;
-    uint32_t i, j, m, ped;
+    float gain = (float)master_q12 / 4096.0f;
+    uint32_t ped;
     midi_in();
     while (ev_r != ev_w) {
         uint32_t e = evq[ev_r % NEV], w = e >> 16, a = (e >> 8) & 0xFFu, b = e & 0xFFu;
@@ -88,48 +87,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     ped = ped_key | ped_latch | ped_midi;
     if (ped != pedal)
         pedal_set(ped);
-    for (i = 0; i < n; i += m) {
-        m = n - i > 32u ? 32u : n - i;
-        for (j = 0; j < m; j++) {
-            bl[j] = popl;
-            br[j] = popr;
-            popl *= 0.985f;
-            popr *= 0.985f;
-        }
-        voices_run(bl, br, m);
-        for (j = 0; j < m; j++) {
-            bl[j] *= 0.52f;
-            br[j] *= 0.52f;
-        }
-        fx_run(bl, br, m);
-        for (j = 0; j < m; j++) {
-            float a = bl[j], b = br[j], x;
-            fx.master += (gain - fx.master) * 0.004f;
-            x = a - fx.dcx[0] + 0.9985f * fx.dcy[0];              /* no DC out */
-            fx.dcx[0] = a;
-            fx.dcy[0] = x;
-            a = softclip(x);
-            x = b - fx.dcx[1] + 0.9985f * fx.dcy[1];
-            fx.dcx[1] = b;
-            fx.dcy[1] = x;
-            b = softclip(x);
-            x = fm_fabsf(a);
-            lev = x > lev ? x : lev;
-            lr[2u * (i + j)] = (int32_t)(a * fx.master * 8300000.0f);
-            lr[2u * (i + j) + 1u] = (int32_t)(b * fx.master * 8300000.0f);
-        }
-    }
-    ep_level = lev;
+    ep_render(lr, n, gain);
 }
 
 void app_panic(void)
 {
-    uint32_t i;
-    for (i = 0; i < NV; i++)
-        vo[i].on = 0;
-    mono_reset();
-    memset(&ham, 0, sizeof ham);
-    fx_reset();
+    ep_panic();
 }
 
 /* --------------------------------------------------------------- settings --- */
