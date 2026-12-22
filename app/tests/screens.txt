@@ -1,0 +1,49 @@
+wait 500
+shot b0.png
+wait 1100
+shot b1.png
+wait 1500
+turn PRESET 1
+wait 30
+turn PRESET -1
+wait 1700
+key 0 down 100
+key 7 down 100
+key 11 down 90
+key 15 down 80
+wait 200
+shot v0.png
+turn PRESET 1
+wait 1900
+shot v1.png
+turn PRESET 1
+wait 1900
+shot v2.png
+turn PRESET 1
+wait 1900
+shot v3.png
+turn PRESET 1
+wait 1900
+shot v4.png
+turn PRESET 1
+wait 1900
+shot v5.png
+turn PRESET 1
+wait 1900
+shot v6.png
+turn PRESET 1
+wait 1900
+shot v7.png
+turn PRESET 1
+tap ARP
+wait 1700
+turn K2 5
+wait 60
+shot p1.png
+tap OCT+
+wait 300
+shot p2.png
+tap FX
+tap REC
+wait 1600
+shot p3.png

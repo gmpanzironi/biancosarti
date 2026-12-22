@@ -1,0 +1,234 @@
+wait 3000
+master 4096
+midi C0 00 00
+wait 1500
+wav d0.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 01 00
+wait 1500
+wav d1.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 02 00
+wait 1500
+wav d2.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 03 00
+wait 1500
+wav d3.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 04 00
+wait 1500
+wav d4.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 05 00
+wait 1500
+wav d5.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 06 00
+wait 1500
+wav d6.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop
+midi C0 07 00
+wait 1500
+wav d7.wav
+midi 90 29 55
+midi 90 38 55
+midi 90 3C 55
+midi 90 3F 55
+midi 90 43 55
+wait 900
+midi 80 29 00
+midi 80 38 00
+midi 80 3C 00
+midi 80 3F 00
+midi 80 43 00
+wait 60
+midi 90 2E 55
+midi 90 38 55
+midi 90 3E 55
+midi 90 41 55
+midi 90 45 55
+wait 900
+midi 80 2E 00
+midi 80 38 00
+midi 80 3E 00
+midi 80 41 00
+midi 80 45 00
+wait 60
+wait 900
+wavstop

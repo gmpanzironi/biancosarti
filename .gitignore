@@ -1,0 +1,4 @@
+/base/
+/app/build/
+__pycache__/
+*.zip

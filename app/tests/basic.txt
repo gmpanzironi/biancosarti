@@ -1,0 +1,64 @@
+wait 3000
+expect voice 0
+key 7 down 100
+key 11 down 90
+key 14 down 80
+wait 60
+expect sounding 3
+key 7 up
+key 11 up
+key 14 up
+wait 1500
+expect sounding 0
+turn PRESET 1
+wait 30
+expect voice 1
+turn PRESET -2
+wait 30
+expect voice 7
+tap ARP
+wait 30
+expect trem 1
+tap LFO
+wait 30
+expect page 1
+wait 1500
+tap FX
+tap REC
+wait 1500
+tap HOME
+tap OCT+
+key 0 down 100
+tap OCT+
+key 0 up
+wait 2500
+expect sounding 0
+tap SAVE
+wait 30
+expect dirty 0
+reboot
+wait 600
+expect voice 7
+expect trem 1
+expect octave 2
+tap PLAY
+key 5 down 110
+wait 50
+key 5 up
+wait 600
+expect sounding 1
+tap PLAY
+wait 2000
+expect sounding 0
+midi 90 3C 64
+wait 30
+expect sounding 1
+wait 700
+midi 80 3C 00
+midi B0 50 00
+wait 1600
+expect voice 0
+expect sounding 0
+turn K1 60
+wait 40
+expect drive 100

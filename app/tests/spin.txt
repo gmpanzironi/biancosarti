@@ -1,0 +1,19 @@
+wait 900
+turn PRESET -1
+wait 250
+shot s0.png
+wait 200
+shot s1.png
+wait 1800
+shot s2.png
+wait 3500
+key 7 down 110
+key 11 down 110
+key 14 down 110
+key 15 down 100
+wait 200
+shot s3.png
+wait 3000
+shot s4.png
+wait 3000
+shot s5.png

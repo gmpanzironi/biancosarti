@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "biancosarti",
+  "name": "biancosarti",
+  "author": "Gian Marco Panzironi",
+  "license": "MPL-2.0",
+  "tagline": "eight keyboards for the FM-1",
+  "description": "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. Drive, tremolo or wah, chorus or phaser, delay and reverb, and a turning hologram of each on the screen.",
+  "tags": ["synth"],
+  "install": "https://gmpanzironi.github.io/biancosarti/install/",
+  "site": "https://gmpanzironi.github.io/biancosarti/",
+  "source": "https://github.com/gmpanzironi/biancosarti",
+  "screenshot": "docs/img/screen.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "velocity", "pressure", "screen-reader"]
+  },
+  "credits": "Built on fm1-base and felucca-bsp. Recordings: Jeff Learman (jRhodes3d, CC BY 4.0), Greg Sullivan (E-Pianos, CC BY 3.0), Legowelt (Juno-106)."
+}

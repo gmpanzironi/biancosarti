@@ -1,0 +1,12 @@
+{
+  "what": "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. Drive, tremolo or wah, chorus or phaser, delay and reverb, and a turning hologram of each on the screen.",
+  "author": "Gian Marco Panzironi",
+  "kinds": [
+    "synth"
+  ],
+  "displayname": "BIANCOSARTI",
+  "play": "https://gmpanzironi.github.io/biancosarti/",
+  "image": "docs/img/screen.png",
+  "color": "#c4101f",
+  "sounds": "licensed: jRhodes3d by Jeff Learman, CC BY 4.0; E-Pianos by Greg Sullivan, CC BY 3.0; Juno-106 pack by Legowelt, free for any use"
+}

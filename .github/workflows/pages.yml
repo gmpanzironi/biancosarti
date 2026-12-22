@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MPL-2.0
+# The site: web/ (the page to play BIANCOSARTI on) and, once there is a full release, its installer in install/.
+# Betas are not offered there: they are for testers, from the releases page.
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  release:
+    types: [released]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the site together
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cp -r web _site
+          if tag=$(gh release view --json tagName,isPrerelease --jq 'select(.isPrerelease | not) | .tagName' 2>/dev/null) && [ -n "$tag" ]; then
+            want=$(cat base.lock)
+            git init -q base
+            git -C base fetch -q --depth 1 https://github.com/charlesvestal/fm1-base "$want"
+            git -C base checkout -q FETCH_HEAD
+            gh release download "$tag" --pattern '*.fwsc' --dir pkg
+            mkdir -p app/build/emu && cp web/app.wasm app/build/emu/
+            python3 base/tools/make_site.py app pkg/*.fwsc "${tag#v}" made
+            cp -r made/install made/firmware made/fonts _site/
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

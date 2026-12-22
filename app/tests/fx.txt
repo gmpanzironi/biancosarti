@@ -1,0 +1,455 @@
+wait 600
+master 3600
+midi B0 11 00
+midi B0 55 00
+midi B0 58 00
+midi B0 5B 00
+midi B0 51 00
+midi B0 50 01
+midi B0 51 00
+wait 900
+wav dr0_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr0_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr0_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 17
+midi B0 51 00
+wait 900
+wav dr1_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr1_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr1_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr1.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 2D
+midi B0 51 00
+wait 900
+wav dr2_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr2_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr2_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr2.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 43
+midi B0 51 00
+wait 900
+wav dr3_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr3_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr3_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr3.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 59
+midi B0 51 00
+wait 900
+wav dr4_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr4_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr4_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr4.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 6F
+midi B0 51 00
+wait 900
+wav dr5_0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 40
+wait 900
+wav dr5_64.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 7F
+wait 900
+wav dr5_127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 51 00
+midi B0 11 2D
+midi B0 12 7F
+wait 900
+wav tr5.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 11 00
+midi B0 50 01
+midi B0 58 2D
+midi B0 59 64
+midi B0 5A 14
+wait 900
+wav dlS.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 5A 6E
+wait 900
+wav dlL.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 58 58
+wait 900
+wav dlA.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 58 00
+midi B0 5B 00
+wait 900
+wav rv0.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 5B 28
+wait 900
+wav rv40.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
+midi B0 5B 7F
+wait 900
+wav rv127.wav
+midi 90 30 5A
+midi 90 3C 5A
+midi 90 40 5A
+midi 90 43 5A
+wait 1200
+midi 80 30 00
+midi 80 3C 00
+midi 80 40 00
+midi 80 43 00
+wait 1500
+wavstop
