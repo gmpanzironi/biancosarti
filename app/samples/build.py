@@ -41,7 +41,9 @@ def pia(n, l):
     return min(c)
 SETS['pianet'] = dict(sr=22050, kb=60, regs=[(pia(n, l)[1], i, pia(n, l)[2]) for n in (33, 41, 49, 57, 65, 73, 81, 88) for i, l in enumerate(('P', 'FF'))])
 # the Juno's bass: one note, nearly to its end ('tail': where its last slope is measured, before the recording lets go)
-SETS['juno'] = dict(sr=29400, kb=200, tail=2.2, regs=[(36, 0, f'{D}/juno/Legowelt Juno 106 Samples/106 Synth Chorus 80s.wav')])
+# (three times, at a half and a quarter of the rate: for the keys that run through it so fast that the rest is past hearing)
+for q, name in enumerate(('juno', 'juno2', 'juno4')):
+    SETS[name] = dict(sr=29400 >> q, kb=200, tail=2.2, regs=[(36, 0, f'{D}/juno/Legowelt Juno 106 Samples/106 Synth Chorus 80s.wav')])
 # (a set with 'syn' is a synthesizer that stands still: as recorded up to there, then a long loop, level)
 for S in SETS.values():                       # a note with one recording for two strengths: once
     seen = set(); S['regs'] = [r for r in S['regs'] if not (r[2] in seen or seen.add(r[2]))]

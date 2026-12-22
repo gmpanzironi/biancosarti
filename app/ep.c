@@ -327,15 +327,19 @@ static void voice_new(int32_t note, uint32_t vel127, uint32_t type)
         static const uint8_t SET[NVOICES] = {PCM_CP, PCM_JUNO, PCM_RHODES, PCM_WURLI, PCM_PIANET, 0, 0, 0};
         static const float LP[NVOICES] = {16000.0f, 19000.0f, 9000.0f, 13000.0f, 13000.0f, 0.0f, 0.0f, 0.0f};
         static const float AMP[NVOICES] = {1.0f, 0.66f, 1.0f, 1.0f, 0.95f, 0.0f, 0.0f, 0.0f};
-        const pcm_reg_t *r = 0, *q = &PCM_REG[PCM_FIRST[SET[type]]];
+        const pcm_reg_t *r = 0, *q;
+        uint32_t set = SET[type];
         float in, bs = 1e9f;
         int synth = type == V_JUNO, two = type == V_PIANET;
         int32_t lay = synth ? 0 : two ? (v < 0.62f ? 0 : 1) : v < 0.42f ? 0 : v < 0.78f ? 1 : 2;
-        if (synth)                       /* a bass: down an octave, where it lives */
+        if (synth) {                     /* a bass: down an octave, where it lives; higher up, its lighter copies */
             p->f *= 0.5f;
+            set = p->f < 131.0f ? PCM_JUNO : p->f < 330.0f ? PCM_JUNO2 : PCM_JUNO4;
+        }
+        q = &PCM_REG[PCM_FIRST[set]];
         in = synth ? 0.45f + 0.55f * v : two ? (lay ? (v - 0.62f) / 0.38f : v / 0.62f)
              : lay == 0 ? v / 0.42f : lay == 1 ? (v - 0.42f) / 0.36f : (v - 0.78f) / 0.22f;
-        for (i = 0; i < PCM_N[SET[type]]; i++) {            /* the nearest note, then the nearest strength */
+        for (i = 0; i < PCM_N[set]; i++) {            /* the nearest note, then the nearest strength */
             float st = 12.0f * fm_log2f(p->f * q[i].k * (SR * q[i].isr)), s = fm_fabsf(st) + 3.1f * fm_fabsf((float)(lay - (int32_t)(q[i].lay & 15u)));
             if (s < bs) {
                 bs = s;
