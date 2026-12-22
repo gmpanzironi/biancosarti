@@ -1,5 +1,5 @@
 name = "BIANCOSARTI"
-id_prefix = "FM-1_76853"        # this firmware's own: dev builds + 00, releases + XXYYZZ
+id_prefix = "FM-1_76"            # this firmware's own: dev builds + 00, releases + XXYYZZ (8 digits, the hub's most)
 usb_manufacturer = "biancosarti"
 usb_product = "BIANCOSARTI FM-1"
 o2 = ["ep.c"]
