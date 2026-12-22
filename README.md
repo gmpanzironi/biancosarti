@@ -47,7 +47,7 @@ All go through the same effects: drive, tremolo or wah, chorus or phaser, digita
 `build.sh` fetches [fm1-base](https://github.com/charlesvestal/fm1-base) at the commit in `base.lock`. Releases are built
 and signed on GitHub from a tag (`.github/workflows/release.yml`).
 
-- `app/ep.h` sounds and effects, `app/app.c` panel and screen, `app/holo.h` holograms
+- `app/ep.c` sounds and effects, `app/app.c` panel and screen, `app/holo.h` holograms
 - `app/samples/` prepares the samples (`pcm.h`), `app/art/` the lettering, the flower and the page's pictures
 - `web/` the page to play it on
 
