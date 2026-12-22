@@ -1,5 +1,5 @@
 {
-  "what": "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. An arpeggiator for the synths, drive, tremolo or wah, chorus or phaser, delay, reverb, and a hologram of each.",
+  "what": "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. An arpeggiator for the synths, drive, tremolo or wah, chorus or phaser, delay, reverb, and a hologram of each. Beta: not tested on a real FM-1 yet.",
   "author": "Gian Marco Panzironi",
   "kinds": [
     "synth"
