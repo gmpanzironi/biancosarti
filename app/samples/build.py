@@ -40,9 +40,9 @@ def pia(n, l):
     c = [(abs(int(os.path.basename(f)[:2]) - n), int(os.path.basename(f)[:2]), f) for f in glob.glob(f'{D}/ep/Pianet T/Samples/*_{l}.flac')]
     return min(c)
 SETS['pianet'] = dict(sr=22050, kb=60, regs=[(pia(n, l)[1], i, pia(n, l)[2]) for n in (33, 41, 49, 57, 65, 73, 81, 88) for i, l in enumerate(('P', 'FF'))])
-# the synthesizers: as recorded up to where the sound stands still, then a long loop there, level
-J = f'{D}/juno/Legowelt Juno 106 Samples/106 String simple '
-SETS['juno'] = dict(sr=29400, syn=2.35, loop=1.25, regs=[(60, 0, J + 'low.wav'), (72, 0, J + 'high.wav'), (84, 0, J + 'Hihger.wav')])
+# the Juno's bass: one note, nearly to its end ('tail': where its last slope is measured, before the recording lets go)
+SETS['juno'] = dict(sr=29400, kb=200, tail=2.2, regs=[(36, 0, f'{D}/juno/Legowelt Juno 106 Samples/106 Synth Chorus 80s.wav')])
+# (a set with 'syn' is a synthesizer that stands still: as recorded up to there, then a long loop, level)
 for S in SETS.values():                       # a note with one recording for two strengths: once
     seen = set(); S['regs'] = [r for r in S['regs'] if not (r[2] in seen or seen.add(r[2]))]
 BITS = {}
@@ -58,8 +58,9 @@ def go(final):
          bt = BITS.get(f, 4); tot = sum(a * (1 + 4 * BITS.get(q[2], 4)) / 32 for a, q in zip(w, S['regs']))
          ln = S['syn'] if 'syn' in S else min(S['kb'] * 1024 * ww / tot / sr, 2.2) if final else .7   # seconds of data
          e = envdb(x); pts = [lvl(e, t) for t in T]; top = 24. * 2 ** (-(n - 48) / 12 * .62)   # the longest t60 believed
+         if 'tail' in S: sl = (lvl(e, S['tail']) - pts[3]) / (S['tail'] - T[3]); pts[4], pts[5] = pts[3] + sl * (T[4] - T[3]), pts[3] + sl * (T[5] - T[3])
          for i in range(1, 6):
-             if pts[i] is None or pts[i] < e.max() - 62:
+             if pts[i] is None or 'tail' not in S and pts[i] < e.max() - 62:
                  sl = (pts[i-1] - pts[i-2]) / (T[i-1] - T[i-2]) if i > 1 else -20; sl = min(sl * .8, -60 / top); pts[i] = pts[i-1] + sl * (T[i] - T[i-1])
              pts[i] = min(pts[i], pts[i-1] - .01)
          pts = np.array(pts); pts = pts * 0 if 'syn' in S else pts; rel = pts - pts[0]; t = np.arange(len(x)) / SR; x = x * 10 ** (-np.interp(t, T, rel) / 20)

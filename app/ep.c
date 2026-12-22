@@ -326,11 +326,13 @@ static void voice_new(int32_t note, uint32_t vel127, uint32_t type)
         /*                                  CP     Juno    Rhodes   Wurli    Pianet  -  -  - */
         static const uint8_t SET[NVOICES] = {PCM_CP, PCM_JUNO, PCM_RHODES, PCM_WURLI, PCM_PIANET, 0, 0, 0};
         static const float LP[NVOICES] = {16000.0f, 19000.0f, 9000.0f, 13000.0f, 13000.0f, 0.0f, 0.0f, 0.0f};
-        static const float AMP[NVOICES] = {1.0f, 0.95f, 1.0f, 1.0f, 0.95f, 0.0f, 0.0f, 0.0f};
+        static const float AMP[NVOICES] = {1.0f, 0.66f, 1.0f, 1.0f, 0.95f, 0.0f, 0.0f, 0.0f};
         const pcm_reg_t *r = 0, *q = &PCM_REG[PCM_FIRST[SET[type]]];
         float in, bs = 1e9f;
         int synth = type == V_JUNO, two = type == V_PIANET;
         int32_t lay = synth ? 0 : two ? (v < 0.62f ? 0 : 1) : v < 0.42f ? 0 : v < 0.78f ? 1 : 2;
+        if (synth)                       /* a bass: down an octave, where it lives */
+            p->f *= 0.5f;
         in = synth ? 0.45f + 0.55f * v : two ? (lay ? (v - 0.62f) / 0.38f : v / 0.62f)
              : lay == 0 ? v / 0.42f : lay == 1 ? (v - 0.42f) / 0.36f : (v - 0.78f) / 0.22f;
         for (i = 0; i < PCM_N[SET[type]]; i++) {            /* the nearest note, then the nearest strength */
@@ -352,8 +354,10 @@ static void voice_new(int32_t note, uint32_t vel127, uint32_t type)
         p->amp = AMP[type] * r->gain * (synth ? 0.55f + 0.45f * v : v * (0.35f + 0.65f * v)) * (1.0f / 32768.0f) * 3.2f;
         /* within a strength the touch still opens the sound: its lower edge meets the next softer recording */
         p->lpc = LP[type] * t * (0.42f + 0.58f * in) * (lay || synth ? 1.0f : 0.8f);
-        if (type == V_JUNO)
-            p->pan = (best & 1u ? 0.18f : -0.18f);
+        if (synth) {                     /* one recording for the whole keyboard: higher up it runs faster, but may ring on */
+            p->pan = 0.0f;
+            p->dec *= fm_exp2f(-0.5f * fm_maxf(fm_log2f(p->f / 65.4f), 0.0f));
+        }
     }
     p->on = 1;
 }
@@ -405,7 +409,7 @@ void voice_start(int32_t note, uint32_t vel127)
 static void voice_damp(voice_t *p)
 {
     /* how long each takes to fall silent, and its mechanics coming back: felt on the string, a reed's or a tine's damper */
-    static const float T[NVOICES] = {0.30f, 0.90f, 0.28f, 0.18f, 0.13f, 0.01f, 0.16f, 0.9f};
+    static const float T[NVOICES] = {0.30f, 0.38f, 0.28f, 0.18f, 0.13f, 0.01f, 0.16f, 0.9f};
     static const float N[NVOICES] = {0.025f, 0, 0.030f, 0.045f, 0.040f, 0, 0, 0};
     p->envg = t60(T[p->type]);
     p->held = p->sus = 0;

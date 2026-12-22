@@ -14,7 +14,7 @@ enum { P_VOICE, P_DRIVE, P_TREM, P_TDEPTH, P_TRATE, P_CHOR, P_CDEPTH, P_CRATE, P
 extern volatile uint8_t par[NPAR];       /* switches 0..2, the rest 0..100 (50 the middle for tone, decay, touch, tune) */
 
 /* A voice is a recording: its start as it was, then a loop, let down along the decay measured on the instrument (level
- * and brightness; the synthesizers' stand still). Or it is a note of the organ, or of the modelled synthesizers */
+ * and brightness). Or it is a note of the organ, or of the modelled synthesizers */
 typedef struct {
     uint8_t on, type, held, sus;         /* sus: key up, pedal down */
     int16_t note;

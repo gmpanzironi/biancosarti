@@ -15,7 +15,7 @@ Conceived and developed by Gian Marco Panzironi, Rome 2026
 | Instrument | Source |
 | --- | --- |
 | Yamaha CP70 | recordings (of a CP80, its bigger sister) |
-| Roland Juno-106 | recordings |
+| Roland Juno-106 | recording: a chorused bass, sounding an octave down |
 | Rhodes Mark I | recordings (1977) |
 | Wurlitzer | recordings (EP200) |
 | Hohner Pianet T | recordings |
