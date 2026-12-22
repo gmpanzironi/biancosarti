@@ -33,14 +33,14 @@ typedef struct {
 static voice_t vo[NV];
 static uint32_t v_age, pedal;
 static float popl, popr;                 /* a stolen voice's last value, let down gently */
-static uint32_t rng = 0x1234567u;
+static uint32_t ep_rng = 0x1234567u;
 static volatile float ep_level;          /* for the screen */
 static float fx_slow;                    /* the modelled synth's slow oscillator: its pulse's width */
 
 static inline float frand(void)
 {
-    rng = rng * 1664525u + 1013904223u;
-    return (float)(int32_t)rng * (1.0f / 2147483648.0f);
+    ep_rng = ep_rng * 1664525u + 1013904223u;
+    return (float)(int32_t)ep_rng * (1.0f / 2147483648.0f);
 }
 static float t60(float t) { return fm_exp2f(-9.9657843f / (t * SR)); }   /* a sample's fall, for 60 dB in t seconds */
 static float lp_of(float hz) { return 1.0f - fm_exp2f(-9.0647203f * fm_minf(hz, 19000.0f) / SR); }
