@@ -13,6 +13,6 @@ screenshot = "docs/img/screen.png"
 licence = "MPL-2.0"
 credits = "Built on fm1-base and felucca-bsp. Recordings: Jeff Learman (jRhodes3d, CC BY 4.0), Greg Sullivan (E-Pianos, CC BY 3.0), Legowelt (Juno-106)."
 author = "Gian Marco Panzironi"
-description = "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. Drive, tremolo or wah, chorus or phaser, delay and reverb, and a turning hologram of each on the screen."
+description = "Eight classic keyboards: CP70, Rhodes, Wurlitzer, Pianet and Juno-106 from recordings; B-3, Minimoog and Prophet-5 modelled. An arpeggiator for the synths, drive, tremolo or wah, chorus or phaser, delay, reverb, and a hologram of each."
 tags = ["synth"]
 app_end = 0xDC000              # the recordings: a bigger app area (fm1-base README, "A bigger app slot")
