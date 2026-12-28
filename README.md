@@ -2,7 +2,7 @@
 
 # BIANCOSARTI
 
-Eight classic keyboards for the M-VAVE FM-1. **[Play it in your browser](https://gmpanzironi.github.io/biancosarti/)**.
+Eight classic keyboards for the M-VAVE FM-1, and a techno set that plays itself. **[Play it in your browser](https://gmpanzironi.github.io/biancosarti/)**.
 
 Conceived and developed by Gian Marco Panzironi, Rome 2026
 ([Instagram](https://www.instagram.com/gianmarcomelispanzironi/), [Bandcamp](https://biancosarti.bandcamp.com/)).
@@ -22,7 +22,7 @@ Conceived and developed by Gian Marco Panzironi, Rome 2026
 | Hammond B-3 | modelled: tonewheels, percussion, vibrato, rotary speaker |
 | Minimoog | modelled: three oscillators, ladder filter, glide, one note at a time |
 | Prophet-5 | modelled: five voices, 4-pole filter |
-| DECA-DANSE | a set that plays itself: Berlin techno (on the web page; not in a release yet) |
+| DECA-DANSE | a set that plays itself: Berlin techno |
 
 All go through the same effects: drive, tremolo or wah, chorus or phaser, digital or analog delay, reverb.
 
