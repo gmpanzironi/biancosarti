@@ -22,7 +22,7 @@ Conceived and developed by Gian Marco Panzironi, Rome 2026
 | Hammond B-3 | modelled: tonewheels, percussion, vibrato, rotary speaker |
 | Minimoog | modelled: three oscillators, ladder filter, glide, one note at a time |
 | Prophet-5 | modelled: five voices, 4-pole filter |
-| DREAMS | a set that plays itself: Berlin techno (on the web page; not in a release yet) |
+| DECA-DANSE | a set that plays itself: Berlin techno (on the web page; not in a release yet) |
 
 All go through the same effects: drive, tremolo or wah, chorus or phaser, digital or analog delay, reverb.
 
@@ -41,7 +41,7 @@ All go through the same effects: drive, tremolo or wah, chorus or phaser, digita
 | SEL, PLAY | sustain pedal: held, latched (on the Hammond, the rotary speaker's speed) |
 | SAVE | keeps the sound and effects for the next time |
 
-### DREAMS
+### DECA-DANSE
 
 It writes a new record every time and mixes one into the next, from 127 to 135 BPM and back.
 

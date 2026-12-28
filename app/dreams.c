@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* DREAMS. It composes a record at a time (compose: the drums, a bass line, four chords, a phrase that comes back, and the
- * shape of the whole), plays it a sixteenth at a time (step), and makes every sound of it here (dreams_run): a hard
+/* DECA-DANSE, DREAMS in this code. It composes a record at a time (compose: the drums, a bass
+ * line, four chords, a phrase that comes back, and the shape of the whole), plays it a sixteenth at a time (step), and makes every sound of it here (dreams_run): a hard
  * kick and its rumble, metal hats, snare and clap, an acid line, a stab, a string machine and a voice over it all. Audio
  * interrupt */
 #ifdef PLAT_HOST

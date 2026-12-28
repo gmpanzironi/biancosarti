@@ -173,7 +173,7 @@ static int settings_save(void)
 
 /* ------------------------------------------------------------------ pages --- */
 static const char *const VNAME[NVOICES] = {"YAMAHA CP70", "JUNO 106", "RHODES MARK I", "WURLITZER", "PIANET T", "HAMMOND B-3", "MINIMOOG",
-                                            "PROPHET-5", "DREAMS"};
+                                            "PROPHET-5", "DECA-DANSE"};
 static const char *const SWN[4][NARP] = {{"OFF", "TREM", "WAH"}, {"OFF", "CHORUS", "PHASER"}, {"OFF", "DIGITAL", "ANALOG"},
                                          {"OFF", "UP", "DOWN", "UP-DN", "RANDOM"}};
 #define NONE 255u
@@ -190,8 +190,8 @@ static const struct {
     {"VOICE", {P_TONE, P_DECAY, P_TOUCH, P_DRIVE}, {"TONE", "DECAY", "TOUCH", "DRIVE"}},
     {"GLOBAL", {P_TUNE, NONE, NONE, NONE}, {"TUNE", "", "", ""}},
     {"ARPEGGIO", {P_ARP, P_ATEMPO, P_AOCT, P_AGATE}, {"TYPE", "TEMPO", "OCTAVES", "GATE"}},   /* where has_arp() */
-    {"DREAMS", {P_DPOWER, P_DCUT, P_DDRIVE, P_DTEMPO}, {"POWER", "FILTER", "DRIVE", "TEMPO"}},   /* these two: DREAMS alone */
-    {"DREAMS 2", {P_DRIFF, P_DSPACE, NONE, NONE}, {"RIFF", "SPACE", "", ""}},
+    {"DECA-DANSE", {P_DPOWER, P_DCUT, P_DDRIVE, P_DTEMPO}, {"POWER", "FILTER", "DRIVE", "TEMPO"}},   /* these two: DREAMS alone */
+    {"DECA-DANSE 2", {P_DRIFF, P_DSPACE, NONE, NONE}, {"RIFF", "SPACE", "", ""}},
 };
 static struct {
     uint32_t keys, btn, page, msg_until, ui_par, touched[4], frame_at;
@@ -321,15 +321,15 @@ static void octave_step(int32_t d)
     app_say("OCTAVE", t);
 }
 
-/* DREAMS's buttons: PLAY starts and stops it, SEQ calls the next record, ARP the break and then the way out of it, REC the
- * style, SEL a roll while held; the others turn its page */
+/* DECA-DANSE's buttons: PLAY starts and stops it, SEQ calls the next record, ARP the break and then the way out of it,
+ * SEL a roll while held; the others turn its page */
 static void dreams_button(uint32_t k)
 {
     switch (k) {
     case B_PLAY:
         dr_seed = plat_ms() ^ dr_seed * 31u;
         dr_run = !dr_run;
-        app_say("DREAMS", dr_run ? "PLAY" : "STOP");
+        app_say("DECA-DANSE", dr_run ? "PLAY" : "STOP");
         break;
     case B_SEQ:
         if (dr_run)
