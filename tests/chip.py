@@ -28,6 +28,11 @@ for i, n in enumerate(NAMES): jobs += [(n + ', 5 notes', i, CHORD), (n + ', 12 n
 # all 24 voices held by the pedal, every effect on: more than two hands; and the flash part of units sold since autumn 2026
 for i in (0, 1, 2, 3, 4): jobs += [(f'{NAMES[i]}, {k} notes, all effects', i, list(range(36, 36 + 2 * k, 2)), ALL + [CC(64, 127)]) for k in (16, 20, 24)]
 for i in (1, 6, 7): jobs.append((NAMES[i] + ', arpeggio, all effects', i, FULL, ALL + [CC(102, 127), CC(103, 127), CC(104, 127), CC(105, 127)]))
+# DREAMS playing by itself, everything in: a minute of each style, through a break, a drop and a change of record; then with every sound at its fullest
+SET = lambda style: [CC(110, style), CC(106, 127), CC(108, 127), CC(112, 127), CC(113, 127)]
+for n, st in (('wave', 64), ('Berlin', 127)):
+    jobs.append((f'DREAMS {n}, power 60', 8, [], [CC(110, st), CC(113, 127)], 240, 60000))
+    jobs.append((f'DREAMS {n}, all the way up', 8, [], SET(st), 240, 60000))
 jobs.append(('the newer flash part, 5 notes', 0, CHORD, (), 240, 6000, 'uc25hq80'))
 with ThreadPoolExecutor(os.cpu_count()) as p: out = list(p.map(lambda j: run(*j), jobs))
 base = out[0][2]

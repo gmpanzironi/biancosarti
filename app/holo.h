@@ -208,11 +208,54 @@ static void h_knob(float x, float y, float z, float m, float r, float a)
     }
     h_ink = 255;
 }
+static float h_t, h_lev;                 /* seconds; the sound's level */
+/* DREAMS's: a mirror ball on its thread, each mirror catching the light in its turn, and beams that breathe with the kick */
+static void h_ball(void)
+{
+    enum { LAT = 9, LON = 16 };
+    static const float cx = 0.0f, cy = .08f, rad = .80f;
+    float sy[LAT + 1], cr[LAT + 1], cs[LON + 1], sn[LON + 1];
+    uint32_t i, j;
+    for (i = 0; i <= LAT; i++) {
+        float a = 3.1415927f * ((float)i / (float)LAT * .96f + .02f - .5f);
+        sy[i] = cy + rad * fm_sinf(a);
+        cr[i] = rad * fm_cosf(a);
+    }
+    for (j = 0; j <= LON; j++) {
+        float a = (float)(j % LON) / (float)LON;
+        cs[j] = fm_sin_turns(a + .25f >= 1.0f ? a - .75f : a + .25f);
+        sn[j] = fm_sin_turns(a);
+    }
+    for (i = 0; i < LAT; i++)
+        for (j = 0; j < LON; j++) {
+            uint32_t h = (i * 73u + j * 151u) * 2654435761u >> 16;
+            float p = h_t * (.35f + .4f * (float)(h & 7u) * .125f) + (float)(h & 255u) * (1.0f / 256.0f), g;
+            v3 q[4];
+            p -= fm_floorf(p);
+            g = p < .12f ? 1.0f : .20f + .62f * (float)(h >> 8 & 15u) * (1.0f / 15.0f);
+            q[0].x = cx + cr[i] * cs[j + 1]; q[0].y = sy[i]; q[0].z = cr[i] * sn[j + 1];
+            q[1].x = cx + cr[i] * cs[j]; q[1].y = sy[i]; q[1].z = cr[i] * sn[j];
+            q[2].x = cx + cr[i + 1] * cs[j]; q[2].y = sy[i + 1]; q[2].z = cr[i + 1] * sn[j];
+            q[3].x = cx + cr[i + 1] * cs[j + 1]; q[3].y = sy[i + 1]; q[3].z = cr[i + 1] * sn[j + 1];
+            h_face(q, 4, g, 0);
+        }
+    h_line((v3){cx, cy + rad, 0}, (v3){cx, 2.2f, 0});
+    h_box(cx - .07f, cx + .07f, cy + rad - .02f, cy + rad + .07f, -.07f, .07f, .02f, .02f, .9f, 61, 0);
+    for (i = 0; i < 14u; i++) {          /* the beams: from its skin out, dashed, turning the other way */
+        float a = (float)i * .0714f + h_t * .021f, e = ((float)(i * 5u % 7u) - 3.0f) * .20f, c, s, k, len = 1.02f + .95f * h_lev + .25f * (float)(i * 3u % 5u) * .2f;
+        a -= fm_floorf(a);
+        s = fm_sin_turns(a);
+        c = fm_sin_turns(a + .25f >= 1.0f ? a - .75f : a + .25f);
+        for (k = 1.08f; k < len; k += .13f)
+            h_line((v3){c * k, cy + e * k, s * k}, (v3){c * (k + .07f), cy + e * (k + .07f), s * (k + .07f)});
+    }
+}
 static void h_model(uint32_t v, uint32_t held)
 {
     float x;
     uint32_t i;
     switch (v) {
+    case V_DREAMS: h_ball(); break;
     case V_RHODES: {                      /* the domed lid, chromed legs */
         static const float P[8][2] = {{.10f, .08f}, {.12f, .24f}, {.05f, .36f}, {-.08f, .42f}, {-.36f, .42f}, {-.50f, .35f}, {-.56f, .22f}, {-.56f, .08f}};
         h_box(-1.08f, 1.08f, -.13f, .03f, -.58f, .50f, 0, 0, .16f, 63, 0);
@@ -437,11 +480,17 @@ static const uint8_t H_BAYER[8][8] = {{0, 32, 8, 40, 2, 34, 10, 42}, {48, 16, 56
 static void holo(int32_t y0, uint32_t v, uint32_t held, float t, float born, float lev, uint16_t ink, uint16_t paper)
 {
     /* each model's size and its middle's height */
-    static const float SZ[NVOICES] = {318, 372, 425, 425, 425, 385, 352, 368}, MY[NVOICES] = {82, 74, 64, 64, 60, 60, 88, 76};
+    static const float SZ[NVOICES] = {318, 372, 425, 425, 425, 385, 352, 368, 330}, MY[NVOICES] = {82, 74, 64, 64, 60, 60, 88, 76, 76};
     static uint32_t rnd = 77u;
     float yaw = -.36f + .60f * fm_sin_turns(t * .075f - fm_floorf(t * .075f)) + (1.0f - born) * (1.0f - born) * 7.0f, tilt = .42f + .07f * fm_sin_turns(t * .11f - fm_floorf(t * .11f));
     uint16_t si = swap16(ink), sp = swap16(paper);
     int32_t b, x, y, tear = -1, tw = 0, bar = (int32_t)(t * 30.0f) % 200;
+    h_t = t;
+    h_lev = lev;
+    if (v == V_DREAMS) {                 /* it hangs, and turns one way */
+        yaw = 6.2831853f * (t * .045f - fm_floorf(t * .045f)) + (1.0f - born) * (1.0f - born) * 7.0f;
+        tilt = .16f;
+    }
     hv.cy = fm_cosf(yaw);
     hv.sy = fm_sinf(yaw);
     hv.cp = fm_cosf(tilt);

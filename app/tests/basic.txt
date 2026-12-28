@@ -13,7 +13,7 @@ expect sounding 0
 turn PRESET 1
 wait 30
 expect voice 1
-turn PRESET -2
+turn PRESET -3
 wait 30
 expect voice 7
 turn PRESET -4

@@ -6,7 +6,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); W, H = 240, 40
-N = ['YAMAHA CP70', 'JUNO-106', 'RHODES MK I', 'WURLITZER', 'PIANET T', 'HAMMOND B-3', 'MINIMOOG', 'PROPHET-5']
+N = ['YAMAHA CP70', 'JUNO-106', 'RHODES MK I', 'WURLITZER', 'PIANET T', 'HAMMOND B-3', 'MINIMOOG', 'PROPHET-5', 'DREAMS']
 def font(s): return ImageFont.truetype(HERE + '/fonts/Cinzel-ExtraBold.ttf', s)   # SIL OFL
 def letters(t, s):                              # white on black, its hairlines strengthened
     f = font(s * 4); b = f.getbbox(t, stroke_width=1); m = Image.new('L', ((b[2] - b[0] + 7) // 4 * 4, (b[3] - b[1] + 3) // 4 * 4)); ImageDraw.Draw(m).text((-b[0], -b[1]), t, font=f, fill=255, stroke_width=1, stroke_fill=255)

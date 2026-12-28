@@ -7,10 +7,11 @@
 #define SR 44100.0f
 #define NV 24                            /* voices */
 #define MINNOTE 24
-enum { V_CP, V_JUNO, V_RHODES, V_WURLI, V_PIANET, V_HAM, V_MOOG, V_PROPH, NVOICES };
+enum { V_CP, V_JUNO, V_RHODES, V_WURLI, V_PIANET, V_HAM, V_MOOG, V_PROPH, V_DREAMS, NVOICES };   /* the last: a set that plays itself (dreams.h) */
 
 enum { P_VOICE, P_DRIVE, P_TREM, P_TDEPTH, P_TRATE, P_CHOR, P_CDEPTH, P_CRATE, P_DLY, P_DDEPTH, P_DTIME, P_REV,
-       P_TONE, P_DECAY, P_TOUCH, P_TUNE, P_ARP, P_ATEMPO, P_AOCT, P_AGATE, NPAR };
+       P_TONE, P_DECAY, P_TOUCH, P_TUNE, P_ARP, P_ATEMPO, P_AOCT, P_AGATE,
+       P_DPOWER, P_DCUT, P_DDRIVE, P_DTEMPO, P_DSTYLE, P_DRIFF, P_DSPACE, NPAR };     /* DREAMS's */
 enum { ARP_OFF, ARP_UP, ARP_DOWN, ARP_UPDOWN, ARP_RANDOM, NARP };
 #define BPM0 40u                         /* P_ATEMPO 0; four steps a beat */
 static inline int has_arp(uint32_t v) { return v == V_MOOG || v == V_JUNO || v == V_PROPH; }

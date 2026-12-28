@@ -15,4 +15,4 @@ static void cv_begin(int w,int h,uint16_t p){}
 static void cv_blit(uint32_t x,uint32_t y){memcpy(out+y*240,cv_px,240*49*2);}
 #include "ep.h"
 #include "holo2.h"
-int main(int c,char**v){holo(0,atoi(v[1]),0,atof(v[2]),1.0f,0.0f,1,0);fwrite(out,2,240*196,stdout);}
+int main(int c,char**v){holo(0,atoi(v[1]),0,atof(v[2]),1.0f,0.45f*(atoi(v[1])==8),1,0);fwrite(out,2,240*196,stdout);}

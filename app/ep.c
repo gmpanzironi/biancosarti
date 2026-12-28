@@ -11,6 +11,7 @@ void *memset(void *d, int c, unsigned n);                   /* felucca-bsp's (ch
 #include "plat.h"
 #include "fastmath.h"
 #include "ep.h"
+#include "dreams.h"
 
 volatile uint8_t par[NPAR];
 voice_t vo[NV];
@@ -551,6 +552,8 @@ static void arp_run(uint32_t n)          /* before each n samples */
 }
 void voice_start(int32_t note, uint32_t vel127)
 {
+    if (par[P_VOICE] == V_DREAMS)        /* (its keys take parts out: app.c) */
+        return;
     arp_key(note, vel127);
     if (!arp.on)
         play_start(note, vel127);
@@ -1037,6 +1040,22 @@ static void fx_run(float *l, float *r, uint32_t n)      /* n <= 32 */
     }
 }
 
+/* DREAMS and the instruments take turns, and share the effects' memory: 0 the instruments, 1 DREAMS, 2 and 3 on the way
+ * there, wiping that memory a little at each block (all at once would be late) */
+static uint32_t turn, wiped;
+static int wipe(void)
+{
+    static const struct { void *p; uint32_t n; } M[5] = {{dly[0], sizeof dly[0]}, {dly[1], sizeof dly[1]}, {chb, sizeof chb}, {fdn, sizeof fdn}, {apb, sizeof apb}};
+    uint32_t i, o = wiped, k;
+    for (i = 0; i < 5u && o >= M[i].n; i++)
+        o -= M[i].n;
+    if (i >= 5u)
+        return 1;
+    k = M[i].n - o < 3072u ? M[i].n - o : 3072u;
+    memset((uint8_t *)M[i].p + o, 0, k);
+    wiped += k;
+    return 0;
+}
 /* n stereo samples, 24 bits, at a gain */
 void ep_render(int32_t *lr, uint32_t n, float gain)
 {
@@ -1051,13 +1070,44 @@ void ep_render(int32_t *lr, uint32_t n, float gain)
             popl *= 0.985f;
             popr *= 0.985f;
         }
-        arp_run(m);
-        voices_run(bl, br, m);
-        for (j = 0; j < m; j++) {
-            bl[j] *= 0.52f;
-            br[j] *= 0.52f;
+        if ((par[P_VOICE] == V_DREAMS) != (turn & 1u)) {
+            voices_off();
+            for (j = 0; j < NV; j++)
+                vo[j].on = 0;
+            turn = par[P_VOICE] == V_DREAMS ? 3u : 2u;
+            wiped = 0;
         }
-        fx_run(bl, br, m);
+        if (turn & 2u) {
+            memset(bl, 0, sizeof bl);
+            memset(br, 0, sizeof br);
+            if (wipe()) {
+                float ma = fx.master;
+                memset(&fx, 0, sizeof fx);
+                fx.master = ma;
+                for (j = 0; j < NPAR; j++)
+                    fx.g[j] = (float)par[j] * 0.01f;
+                fx.dt = fx.dta = fx.dtb = 12000.0f;
+                turn &= 1u;
+                if (turn) {
+                    dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb, (int16_t *)(void *)apb, sizeof apb / 2u);
+                    dreams_reset();
+                }
+            }
+        } else if (turn) {
+            dreams_run(bl, br, m);
+            for (j = 0; j < m; j++) {
+                bl[j] *= 0.62f;
+                br[j] *= 0.62f;
+            }
+        } else {
+            arp_run(m);
+            voices_run(bl, br, m);
+            for (j = 0; j < m; j++) {
+                bl[j] *= 0.52f;
+                br[j] *= 0.52f;
+            }
+            fx_run(bl, br, m);
+        }
         for (j = 0; j < m; j++) {
             float a = bl[j], b = br[j], x;
             fx.master += (gain - fx.master) * 0.004f;
@@ -1087,4 +1137,9 @@ void ep_panic(void)
     arp.cur = -1;
     memset(&ham, 0, sizeof ham);
     fx_reset();
+    dreams_reset();
+    dr_run = 0;
+    turn = par[P_VOICE] == V_DREAMS;
+    if (turn)
+        dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb, (int16_t *)(void *)apb, sizeof apb / 2u);
 }

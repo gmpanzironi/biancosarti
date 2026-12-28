@@ -1,0 +1,61 @@
+wait 3000
+master 4096
+turn PRESET -1
+wait 300
+expect voice 8
+expect page 7
+shot dreams1.png
+wait 500
+tap PLAY
+wait 30
+expect run 1
+wav dreams_a.wav
+wait 20000
+shot dreams2.png
+expect records 1
+turn PRESET 3
+wait 30
+expect voice 8
+midi 90 35 64
+wait 30
+expect mute 1
+midi 80 35 00
+midi 90 35 64
+wait 30
+expect mute 0
+midi 80 35 00
+tap ARP
+wait 2600
+expect inbreak 1
+wait 6000
+tap ARP
+wait 2600
+expect inbreak 0
+wait 8000
+tap SEQ
+wait 2600
+expect records 2
+wavstop
+tap HOME
+turn SELECT 1
+wait 30
+expect page 8
+shot dreams3.png
+turn SELECT 1
+turn K2 -40
+wait 3000
+shot dreams4.png
+turn K2 40
+tap PLAY
+wait 6000
+expect run 0
+turn PRESET 1
+wait 600
+expect voice 0
+expect page 0
+midi 90 30 64
+wait 300
+expect sounding 1
+midi 80 30 00
+wait 1500
+expect sounding 0

@@ -80,7 +80,7 @@ expect page 6
 wav arp_proph.wav
 wait 2000
 wavstop
-turn PRESET 1
+turn PRESET 2
 wait 1500
 expect voice 0
 expect page 0
