@@ -86,7 +86,6 @@ static void midi_in(void)
             case 107: par_midi(P_DCUT, d2, 0); break;
             case 108: par_midi(P_DDRIVE, d2, 0); break;
             case 109: par_midi(P_DTEMPO, d2, 0); break;
-            case 110: par_midi(P_DSTYLE, d2, 3); break;
             case 111: par_midi(P_DRIFF, d2, 0); break;
             case 112: par_midi(P_DSPACE, d2, 0); break;
             case 113: if (par[P_VOICE] == V_DREAMS) { if (d2 >= 64u && !dr_run) dr_seed = plat_ms() ^ dr_seed * 31u; dr_run = d2 >= 64u; } ui_par++; break;
@@ -125,7 +124,7 @@ void app_panic(void)
 }
 
 /* --------------------------------------------------------------- settings --- */
-#define SET_MAGIC 0x34534342u            /* "BCS4" */
+#define SET_MAGIC 0x35534342u            /* "BCS5" */
 #define SET_V3 0x33534342u               /* 0.4: twenty parameters */
 #define NPAR_V3 20u
 typedef struct {
@@ -138,8 +137,8 @@ static settings_t set;
 static int32_t octave;
 static uint8_t dirty;
 
-static const uint8_t PDEF[NPAR] = {V_CP, 0, 0, 55, 45, 0, 40, 30, 0, 35, 55, 22, 50, 50, 50, 50, ARP_OFF, 70, 0, 50, 60, 50, 35, 50, 0, 50, 50};
-static const uint8_t PMAX[NPAR] = {NVOICES - 1, 100, 2, 100, 100, 2, 100, 100, 2, 100, 100, 100, 100, 100, 100, 100, NARP - 1, 200, 2, 100, 100, 100, 100, 100, 2, 100, 100};
+static const uint8_t PDEF[NPAR] = {V_CP, 0, 0, 55, 45, 0, 40, 30, 0, 35, 55, 22, 50, 50, 50, 50, ARP_OFF, 70, 0, 50, 60, 50, 35, 50, 50, 50};
+static const uint8_t PMAX[NPAR] = {NVOICES - 1, 100, 2, 100, 100, 2, 100, 100, 2, 100, 100, 100, 100, 100, 100, 100, NARP - 1, 200, 2, 100, 100, 100, 100, 100, 100, 100};
 
 void app_init(void)
 {
@@ -175,8 +174,8 @@ static int settings_save(void)
 /* ------------------------------------------------------------------ pages --- */
 static const char *const VNAME[NVOICES] = {"YAMAHA CP70", "JUNO 106", "RHODES MARK I", "WURLITZER", "PIANET T", "HAMMOND B-3", "MINIMOOG",
                                             "PROPHET-5", "DREAMS"};
-static const char *const SWN[5][NARP] = {{"OFF", "TREM", "WAH"}, {"OFF", "CHORUS", "PHASER"}, {"OFF", "DIGITAL", "ANALOG"},
-                                         {"OFF", "UP", "DOWN", "UP-DN", "RANDOM"}, {"AUTO", "WAVE", "BERLIN"}};
+static const char *const SWN[4][NARP] = {{"OFF", "TREM", "WAH"}, {"OFF", "CHORUS", "PHASER"}, {"OFF", "DIGITAL", "ANALOG"},
+                                         {"OFF", "UP", "DOWN", "UP-DN", "RANDOM"}};
 #define NONE 255u
 enum { PG_MAIN, PG_TREM, PG_CHOR, PG_DLY, PG_TONE, PG_GLO, PG_ARP, PG_SET, PG_SET2, NPG };
 static const struct {
@@ -192,7 +191,7 @@ static const struct {
     {"GLOBAL", {P_TUNE, NONE, NONE, NONE}, {"TUNE", "", "", ""}},
     {"ARPEGGIO", {P_ARP, P_ATEMPO, P_AOCT, P_AGATE}, {"TYPE", "TEMPO", "OCTAVES", "GATE"}},   /* where has_arp() */
     {"DREAMS", {P_DPOWER, P_DCUT, P_DDRIVE, P_DTEMPO}, {"POWER", "FILTER", "DRIVE", "TEMPO"}},   /* these two: DREAMS alone */
-    {"DREAMS 2", {P_DSTYLE, P_DRIFF, P_DSPACE, NONE}, {"STYLE", "RIFF", "SPACE", ""}},
+    {"DREAMS 2", {P_DRIFF, P_DSPACE, NONE, NONE}, {"RIFF", "SPACE", "", ""}},
 };
 static struct {
     uint32_t keys, btn, page, msg_until, ui_par, touched[4], frame_at;
@@ -226,7 +225,7 @@ static void int_text(int32_t v, char *b)
         *b++ = t[--n];
     *b = 0;
 }
-static int sw_row(uint32_t p) { return p == P_TREM ? 0 : p == P_CHOR ? 1 : p == P_DLY ? 2 : p == P_ARP ? 3 : p == P_DSTYLE ? 4 : -1; }
+static int sw_row(uint32_t p) { return p == P_TREM ? 0 : p == P_CHOR ? 1 : p == P_DLY ? 2 : p == P_ARP ? 3 : -1; }
 static void par_text(uint32_t p, char *t)
 {
     int s = sw_row(p);
@@ -342,7 +341,6 @@ static void dreams_button(uint32_t k)
             dr_break = 1;
         app_say(!dr_run ? "BREAK" : dr_in_break ? "DROP" : "BREAK", dr_run ? "" : "PRESS PLAY");
         break;
-    case B_REC: sw_next(P_DSTYLE, "STYLE"); break;
     case B_HOME: ui.page = PG_SET; app_say("PAGE", PG[ui.page].title); break;
     default: ui.page = ui.page == PG_SET ? PG_SET2 : PG_SET; app_say("PAGE", PG[ui.page].title); break;
     }
@@ -451,7 +449,7 @@ static void input(void)
            : ui.page == PG_TONE ? 1u << B_ENV : ui.page == PG_GLO ? 1u << B_GLO : ui.page == PG_ARP ? 0u : 1u << B_HOME;
     if (par[P_VOICE] == V_DREAMS) {      /* its keys are lit while their part plays; PLAY beats time */
         lit = (btn & (1u << B_SEL)) | (dirty ? 1u << B_SAVE : 0u) | (dr_run && !(dr_beat & 1u) ? 1u << B_PLAY : 0u) | (dr_next ? 1u << B_SEQ : 0u)
-              | (dr_in_break || dr_break ? 1u << B_ARP : 0u) | (par[P_DSTYLE] ? 1u << B_REC : 0u) | (ui.page == PG_SET ? 1u << B_HOME : 0u);
+              | (dr_in_break || dr_break ? 1u << B_ARP : 0u) | (ui.page == PG_SET ? 1u << B_HOME : 0u);
         for (k = 0; k < DR_PARTS; k++)
             keys = dr_mute >> k & 1u ? keys & ~(1u << DR_KEY[k]) : keys | 1u << DR_KEY[k];
         if (dr_run && dr_bpm != ui.bpm) {
@@ -635,7 +633,7 @@ void app_frame(void)
 int app_expect(const char *what, int *got)
 {
     static const char *const N[NPAR] = {"voice", "drive", "trem", "tdepth", "trate", "chor", "cdepth", "crate", "dly",
-                                        "ddepth", "dtime", "rev", "tone", "decay", "touch", "tune", "arp", "tempo", "arpoct", "gate", "power", "cut", "ddrive", "dtempo", "style", "riff", "space"};
+                                        "ddepth", "dtime", "rev", "tone", "decay", "touch", "tune", "arp", "tempo", "arpoct", "gate", "power", "cut", "ddrive", "dtempo", "riff", "space"};
     uint32_t i;
     for (i = 0; i < NPAR; i++)
         if (!strcmp(what, N[i])) {

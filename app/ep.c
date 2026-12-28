@@ -1089,7 +1089,7 @@ void ep_render(int32_t *lr, uint32_t n, float gain)
                 fx.dt = fx.dta = fx.dtb = 12000.0f;
                 turn &= 1u;
                 if (turn) {
-                    dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb, (int16_t *)(void *)apb, sizeof apb / 2u);
+                    dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb);
                     dreams_reset();
                 }
             }
@@ -1141,5 +1141,5 @@ void ep_panic(void)
     dr_run = 0;
     turn = par[P_VOICE] == V_DREAMS;
     if (turn)
-        dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb, (int16_t *)(void *)apb, sizeof apb / 2u);
+        dreams_mem(dly[0], dly[1], DLN, fdn, FDN, chb);
 }
