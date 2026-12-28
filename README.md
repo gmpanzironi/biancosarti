@@ -22,6 +22,7 @@ Conceived and developed by Gian Marco Panzironi, Rome 2026
 | Hammond B-3 | modelled: tonewheels, percussion, vibrato, rotary speaker |
 | Minimoog | modelled: three oscillators, ladder filter, glide, one note at a time |
 | Prophet-5 | modelled: five voices, 4-pole filter |
+| DREAMS | a set that plays itself: new wave, then Berlin techno (on the web page; not in a release yet) |
 
 All go through the same effects: drive, tremolo or wah, chorus or phaser, digital or analog delay, reverb.
 
@@ -39,6 +40,19 @@ All go through the same effects: drive, tremolo or wah, chorus or phaser, digita
 | ENV, GLO | tone, decay and touch; tuning |
 | SEL, PLAY | sustain pedal: held, latched (on the Hammond, the rotary speaker's speed) |
 | SAVE | keeps the sound and effects for the next time |
+
+### DREAMS
+
+It writes a new record every time and mixes one into the next, from 122 to 134 BPM and back.
+
+| Control | What it does |
+| --- | --- |
+| PLAY | starts and stops the set (PRESETS is locked while it plays) |
+| KNOB1-KNOB4 | POWER, FILTER, DRIVE, TEMPO; on the second page STYLE, RIFF, SPACE |
+| ARP, SEL | into the break and out of it; a snare roll while held |
+| SEQ, REC | the next record; the style (automatic, new wave, Berlin) |
+| First seven white keys | kick, hats, snare, bass, synth, strings, riff: out or in |
+| MIDI | program change 9 (value 8); CC 106-112 the seven knobs, 113 play, 114 next record, 115 break |
 
 ## Build
 

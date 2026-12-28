@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BIANCOSARTI for FM-1</title>
-<meta name="claude:search" content="BIANCOSARTI: experimental firmware for the M-VAVE FM-1 pocket synthesizer, playable in the browser. Eight classic keyboards with drive, tremolo, wah, chorus, phaser, delay and reverb. A night-time page in pixels and dither: red velvet curtain, zigzag floor, a large white flower, a pine forest in the fog, and the FM-1 drawn in line art.">
+<meta name="claude:search" content="BIANCOSARTI: experimental firmware for the M-VAVE FM-1 pocket synthesizer, playable in the browser. Eight classic keyboards and a set that plays itself, with drive, tremolo, wah, chorus, phaser, delay and reverb. A night-time page in pixels and dither: red velvet curtain, zigzag floor, a large white flower, a pine forest in the fog, and the FM-1 drawn in line art.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Courier+Prime:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--k:#0e0305;--c:#f5ead4;--r:#c4101f}
@@ -25,10 +25,11 @@ h1 img{width:100%;height:auto;margin-top:clamp(20px,3vw,36px);filter:drop-shadow
 .sec{padding-block:clamp(48px,7vw,96px)}h2{margin-bottom:clamp(20px,3vw,36px)}h2 img{height:auto}
 #gal{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr));gap:32px 20px;margin-top:28px}
 .ins{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}.ins img{display:block;width:100%;height:auto;image-rendering:pixelated}.ins b{display:block;font:700 19px/1.2 "Courier Prime",Courier,monospace;margin-top:12px}
-.ins:hover b{text-decoration:underline}#gal p{font-size:15px;line-height:1.4;margin-top:4px}
+.ins:hover b{text-decoration:underline}#gal p{font-size:15px;line-height:1.4;margin-top:4px}#gal li:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:0 32px;align-items:center}#gal li:last-child .ins{grid-row:1}#gal li:last-child b{font-size:26px;margin-top:4px}#gal li:last-child p{font-size:18px;max-width:44ch}@media(max-width:699px){#gal li:last-child{grid-template-columns:46% 1fr;gap:16px}#gal li:last-child p{font-size:16px}}
 #how{background:var(--c);color:var(--k)}#how h2 img{filter:invert(1) brightness(.2)}
 .zz{--h:clamp(24px,3vw,40px);height:var(--h);background:conic-gradient(from -45deg at 50% 100%,var(--c) 90deg,#38020a 0) 50% 0/calc(var(--h)*2) 100%}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 40px}dt{font-weight:700;font-size:20px}dt i{font-style:normal;display:inline-block;border:2px solid var(--k);padding:4px 9px 0;margin:0 6px 4px 0;line-height:1.2;box-shadow:0 3px 0 var(--k)}dd{margin:4px 0 0}
+#how h3{font:700 clamp(28px,4vw,40px)/1.1 "Courier Prime",Courier,monospace;margin:clamp(40px,6vw,72px) 0 10px;padding-top:clamp(28px,4vw,44px);border-top:3px solid var(--k)}#how .lead{max-width:62ch;margin-bottom:28px}
 #wood{display:block;width:100%;height:clamp(300px,46vw,560px);image-rendering:pixelated}
 #end ul{margin-top:24px;padding-left:20px;max-width:78ch}#end li{margin-bottom:10px}#end{padding-top:24px}#end .by{font-weight:700;font-size:clamp(20px,2.4vw,27px);line-height:1.3}#end .soc{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 32px}#end .pill{border-color:var(--c)}#end p{margin-bottom:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -54,6 +55,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr
 .k{position:absolute;width:5.3%;border-radius:calc(var(--u)*1.1);background:var(--k);border:calc(var(--u)*.2) solid var(--c);box-shadow:0 0 0 calc(var(--u)*.16) var(--k);touch-action:none;cursor:pointer}
 .k::before{content:"";position:absolute;left:50%;top:14%;width:calc(var(--u)*.95);height:36%;margin-left:calc(var(--u)*-.47);border:calc(var(--u)*.14) solid var(--c);border-radius:calc(var(--u)*.3);pointer-events:none}
 .k kbd{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:var(--c);font:600 calc(var(--u)*1.35)/1 "Barlow Semi Condensed",Arial,sans-serif;pointer-events:none}@media(hover:none){.k kbd{display:none}}
+.k em{display:none;position:absolute;left:-8%;right:-8%;bottom:11%;text-align:center;color:var(--c);font:700 calc(var(--u)*1.3)/1 "Barlow Semi Condensed",Arial,sans-serif;letter-spacing:-.01em;pointer-events:none}.dr .k em{display:block}.dr .k em+kbd{display:none}.k.lt::before{background:var(--c)}.k.md::before{background:#7a5a48}
 .k.on{background:var(--r)}.k.on::before{background:var(--c)}
 #go{inset:0;border:0;background:none;z-index:10;display:grid;place-items:center;width:100%;cursor:pointer}
 #go span{font:700 max(22px,calc(var(--u)*4.2))/1 "Courier Prime",Courier,monospace;color:var(--c);background:var(--k);padding:.75em 1.3em .65em;border:3px solid var(--c);outline:3px solid var(--k)}#go:hover span{background:var(--r)}#go[hidden]{display:none}
@@ -72,7 +74,7 @@ body.full #ex{display:block;position:fixed;z-index:60;right:6px;top:6px;min-heig
 </div>
 <div id="box"><div id="dev"><button id="bz" aria-label="Enlarge the screen" style="left:26.4%;top:8.3%;width:23.4%;height:39.4%"></button><canvas id="scr" width="240" height="240" role="img" aria-label="The FM-1 screen"></canvas><button id="go"><span>Switch on</span></button></div><button id="ex">Close</button></div>
 <div class="in" id="under"><p id="st" role="status"></p><button class="pill" id="mid" hidden>MIDI keyboard</button><button class="pill" id="fs">Full screen</button></div></header>
-<main><section class="sec in" id="instruments"><h2><img src="t-strumenti.png" alt="Eight instruments" width="702" height="60"></h2><p>Tap one and the FM-1 switches on with that sound.</p><ul id="gal"></ul></section>
+<main><section class="sec in" id="instruments"><h2><img src="t-strumenti.png" alt="Eight instruments" width="702" height="60"></h2><p>Tap one and the FM-1 switches on with that sound. The ninth, DREAMS, plays by itself.</p><ul id="gal"></ul></section>
 <section id="how"><div class="sec in"><h2><img src="t-comandi.png" alt="The controls" width="522" height="58"></h2><dl>
 <div><dt><i>PRESETS</i></dt><dd>Changes the instrument.</dd></div>
 <div><dt><i>KNOB1</i>–<i>KNOB4</i></dt><dd>Drive, tremolo or wah, chorus or phaser, reverb. On the other pages they follow the screen.</dd></div>
@@ -84,6 +86,13 @@ body.full #ex{display:block;position:fixed;z-index:60;right:6px;top:6px;min-heig
 <div><dt><i>SEL</i><i>PLAY</i></dt><dd>Sustain pedal: SEL while you hold it, PLAY latches it. On the Hammond it speeds up the rotary speaker.</dd></div>
 <div><dt><i>Keys</i></dt><dd>The lower you touch them, the louder they play. On a computer, use the letters printed on the keys or a MIDI keyboard.</dd></div>
 <div><dt><i>SAVE</i></dt><dd>Saves sound and effects for the next time you switch on.</dd></div>
+</dl><h3>DREAMS</h3><p class="lead">It writes a new record every time and mixes one into the next, from 122 to 134 BPM and back. You are the DJ.</p><dl>
+<div><dt><i>PLAY</i></dt><dd>Starts the set, and stops it. While it plays, PRESETS is locked.</dd></div>
+<div><dt><i>KNOB1</i>–<i>KNOB4</i></dt><dd>POWER goes from strings and echoes to everything at once. FILTER works like a mixer’s: left takes away the top, right takes away the bass. DRIVE, then TEMPO.</dd></div>
+<div><dt><i>ARP</i><i>SEL</i></dt><dd>ARP drops into the break, and out of it. Hold SEL for a snare roll.</dd></div>
+<div><dt><i>SEQ</i><i>REC</i></dt><dd>SEQ calls the next record. REC sets the style: automatic, new wave only, Berlin only.</dd></div>
+<div><dt><i>First 7 white keys</i></dt><dd>Lit while their part plays. Touch one to take it out, or to put it back: kick, hats, snare, bass, synth, strings, riff.</dd></div>
+<div><dt><i>HOME</i><i>EDIT</i></dt><dd>The second page: STYLE, RIFF (how much of the melody you hear) and SPACE (echo and reverb).</dd></div>
 </dl></div></section><div class="zz" aria-hidden="true"></div></main>
 <footer><canvas id="wood" role="img" aria-label="A pine forest in the fog, under a pale moon and a red sky"></canvas>
 <div class="in sec" id="end"><h2><img src="t-quinte.png" alt="Behind the curtain" width="750" height="56"></h2><p class="by">Conceived and developed by Gian Marco Panzironi, Rome 2026.</p>
@@ -100,13 +109,17 @@ const $=i=>document.getElementById(i),W=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,
 const B=["FX","SEL","ENV","LFO","EDIT","GLO","HOME","SAVE","ARP","SEQ","PLAY","REC","OCT-","OCT+"];
 let node=null,ac=null,mask=0,vol=3000;const send=m=>node&&node.port.postMessage(m);
 const dev=$("dev"),turned=()=>document.body.classList.contains("full")&&innerHeight>innerWidth;
-const INS=[["Yamaha CP70","An electric grand with real strings. Real samples, from its bigger sister, the CP80."],["Roland Juno-106","A round eighties bass through its own chorus. Real samples."],["Rhodes Mark I","Tines and hammers. Real samples of a 1977 instrument."],["Wurlitzer","Reeds that bark when you dig in. Real samples of an EP200."],["Hohner Pianet T","Suction pads plucking reeds. Real samples."],["Hammond B-3","Modelled: tonewheels, percussion, vibrato and rotary speaker."],["Minimoog","Modelled: three oscillators, ladder filter and glide, one note at a time."],["Prophet-5","Modelled: five voices, 4-pole filter."]];
+const INS=[["Yamaha CP70","An electric grand with real strings. Real samples, from its bigger sister, the CP80."],["Roland Juno-106","A round eighties bass through its own chorus. Real samples."],["Rhodes Mark I","Tines and hammers. Real samples of a 1977 instrument."],["Wurlitzer","Reeds that bark when you dig in. Real samples of an EP200."],["Hohner Pianet T","Suction pads plucking reeds. Real samples."],["Hammond B-3","Modelled: tonewheels, percussion, vibrato and rotary speaker."],["Minimoog","Modelled: three oscillators, ladder filter and glide, one note at a time."],["Prophet-5","Modelled: five voices, 4-pole filter."],["DREAMS","A night that plays itself, for as long as you like: new wave, then Berlin techno. You mix it from the knobs and the keys. In this page only for now."]];
 $("gal").innerHTML=INS.map(([n,d],i)=>`<li><button class="ins" data-i="${i}"><img src="schermo${i}.png" alt="" width="240" height="196"><b>${n}</b></button><p>${d}</p></li>`).join("");
 const DO={MASTER:["Volume","volume."],SELECT:["Page","scrolls through every page."],PRESETS:["Instrument","changes the instrument."],ALGORITHM:["Drive","drive, from any page."],
 KNOB1:["","drive. On the other pages it follows the screen."],KNOB2:["","tremolo or wah. On the other pages it follows the screen."],KNOB3:["","chorus or phaser. On the other pages it follows the screen."],KNOB4:["","reverb. On the other pages it follows the screen."],
 FX:["Delay","the delay page."],SEL:["Pedal","sustain pedal while you hold it. On the Hammond, fast rotary speaker."],ENV:["Tone","TONE, DECAY and TOUCH."],LFO:["Trem","the tremolo and wah page."],EDIT:["Chorus","the chorus and phaser page."],GLO:["Tune","tuning."],
 HOME:["","back to the first page."],SAVE:["Store","saves sound and effects for next time."],ARP:["Arp","the arpeggiator on the Juno, Minimoog and Prophet; tremolo and wah on the others."],SEQ:["Cho on","off, chorus, phaser."],PLAY:["Pedal","latches the pedal."],REC:["Dly on","off, digital delay, analog delay."],"OCT-":["","one octave down."],"OCT+":["","one octave up."]};
-const tell=(b,n)=>{const f=()=>{$("st").textContent=n+": "+DO[n][1]};b.addEventListener("pointerenter",f);b.addEventListener("focus",f);b.addEventListener("pointerdown",f)};
+// DREAMS has its own: the names under the buttons follow it
+let isdr=false;const DD={PRESETS:["Instrument","changes the instrument, once PLAY has stopped the set."],KNOB1:["","POWER, from strings and echoes to everything at once."],KNOB2:["","FILTER, left takes away the top, right takes away the bass."],KNOB3:["","DRIVE."],KNOB4:["","TEMPO."],FX:["Page","the other page."],SEL:["Roll","a snare roll while you hold it."],ENV:["Page","the other page."],LFO:["Page","the other page."],EDIT:["Page","the other page."],GLO:["Page","the other page."],ARP:["Break","into the break, and out of it."],SEQ:["Next","calls the next record."],PLAY:["Start","starts the set, and stops it."],REC:["Style","automatic, new wave, Berlin."],"OCT-":["","the other page."],"OCT+":["","the other page."]};
+const say4=n=>isdr&&DD[n]||DO[n];
+const relabel=d=>{isdr=d;dev.classList.toggle("dr",d);B.forEach((n,i)=>{const s=btn[i].querySelector("small");if(s)s.textContent=say4(n)[0]})};
+const tell=(b,n)=>{const f=()=>{$("st").textContent=n+": "+say4(n)[1]};b.addEventListener("pointerenter",f);b.addEventListener("focus",f);b.addEventListener("pointerdown",f)};
 const put=(el,x,y,w,h)=>{Object.assign(el.style,{left:(x-w/2)/8.6+"%",top:(y-h/2)/5.11+"%",width:w/8.6+"%",height:h/5.11+"%"});dev.append(el)};
 const lab=(t,x,y,c="")=>{const e=document.createElement("div");e.className="lb "+c;e.textContent=t;e.style.left=x/8.6+"%";e.style.top=y/5.11+"%";dev.append(e)};
 for(const[x,y,w,h]of[[122,242,134,42],[627,204,340,118],[430,385,786,184]]){const e=document.createElement("div");e.className="tr";if(y===385)e.id="kbt";put(e,x,y,w,h)}
@@ -137,11 +150,11 @@ B.forEach((n,i)=>{const b=document.createElement("button");b.className="bt";b.in
   b.onkeydown=e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();set(true)}};b.onkeyup=e=>{if(e.key===" "||e.key==="Enter")set(false)};
   b.oncontextmenu=e=>e.preventDefault()});
 btn.forEach((b,i)=>i<12?put(b,495+(i%6)*52.7,178+(i/6|0)*53,46,46):put(b,i===12?90:157,242,52,32));
-const Q="awsedftgyhujkolp";
+const Q="awsedftgyhujkolp",PART={0:"KICK",2:"HATS",4:"SNARE",6:"BASS",7:"SYNTH",9:"STRGS",11:"RIFF"},PM=0b101011010101;
 // the keys: 11 above, 16 below, spaced as the FM-1's
 const keys=[],born=[],held=new Map(),kbd=document.createElement("div");kbd.id="kb";dev.append(kbd);
 const UP=[[1,96,"OP1"],[3,144,"OP2"],[5,192,"OP3"],[8,287,"OP4"],[10,335,"OP5"],[13,430,"OP6"],[15,478,"PIT"],[17,525,"GLO"],[20,621,"MONO"],[22,668,"POLY"],[25,764,""]];
-const key=(k,x,up,t)=>{const e=document.createElement("div");e.className="k "+(up?t?"up":"up pl":"lo");e.dataset.k=k;e.style.cssText=`left:${(x-37)/7.86-2.6}%;top:${up?5:47}%;height:${up?39.5:39.5}%`;const q=Q[k-7];e.innerHTML=(q?`<kbd>${q.toUpperCase()}</kbd>`:"");keys[k]=e;kbd.append(e)};
+const key=(k,x,up,t)=>{const e=document.createElement("div");e.className="k "+(up?t?"up":"up pl":"lo");e.dataset.k=k;e.style.cssText=`left:${(x-37)/7.86-2.6}%;top:${up?5:47}%;height:${up?39.5:39.5}%`;const q=Q[k-7];const pt=PART[k];e.innerHTML=(pt?`<em>${pt}</em>`:"")+(q?`<kbd>${q.toUpperCase()}</kbd>`:"");keys[k]=e;kbd.append(e)};
 W.forEach((k,i)=>key(k,72+i*47.8,false));UP.forEach(([k,x,t])=>key(k,x,true,t));
 const count=k=>[...held.values()].filter(x=>x===k).length;
 function hold(id,k,vel){const old=held.get(id);if(old===k)return;held.delete(id);
@@ -163,7 +176,7 @@ function screen(fb){const d=im.data;for(let i=0;i<57600;i++){const v=fb[i],p=(v>
   ox.putImageData(im,0,0)}
 const load=()=>{try{const o={};for(const[k,v]of Object.entries(JSON.parse(localStorage.getItem(KEY)||"{}")))o[k]=Uint8Array.from(v).buffer;return o}catch{return{}}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(s).map(([k,v])=>[k,[...v]]))))}catch{}};
-const pick=i=>{want=i;if(node){send({type:"midi",bytes:[192,i]});$("st").textContent=INS[i][0]+"."}};
+const pick=i=>{want=i;if(node){send({type:"midi",bytes:[176,113,0]});send({type:"midi",bytes:[192,i]});if(i===8)setTimeout(()=>send({type:"midi",bytes:[176,113,127]}),400);$("st").textContent=INS[i][0]+"."}};
 let want=-1,going=null;const start=()=>going||(going=on());
 const on=async()=>{const say=t=>$("st").textContent=t,g=$("go");g.disabled=true;g.firstElementChild.textContent="One moment…";
   try{
@@ -173,7 +186,7 @@ const on=async()=>{const say=t=>$("st").textContent=t,g=$("go");g.disabled=true;
       ac.audioWorklet.addModule("worklet.js").catch(async()=>{const t=await(await fetch("worklet.js")).text();return ac.audioWorklet.addModule(URL.createObjectURL(new Blob([t],{type:"text/javascript"})))})]);
     node=new AudioWorkletNode(ac,"fm1",{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});node.connect(ac.destination);
     await new Promise(ok=>{node.port.onmessage=({data:m})=>{if(m.type==="ready")ok();else if(m.type==="frame"){
-      if(m.fb)screen(m.fb);btn.forEach((b,i)=>b.classList.toggle("lit",!!(m.buttons>>>i&1)));if(m.store)save(m.store)}};
+      if(m.fb)screen(m.fb);const dr=((m.keys|m.dimKeys)&PM)===PM;if(dr!==isdr)relabel(dr);keys.forEach((e,k)=>{e.classList.toggle("lt",!!(m.keys>>>k&1));e.classList.toggle("md",dr&&!!(m.dimKeys>>>k&1))});btn.forEach((b,i)=>b.classList.toggle("lit",!!(m.buttons>>>i&1)));if(m.store)save(m.store)}};
       node.port.postMessage({type:"load",wasm,store:load(),master:vol},[wasm])});
     g.hidden=true;document.body.classList.add("on");say("");if(want>=0)setTimeout(()=>pick(want),2600);if(innerWidth<700&&innerHeight>innerWidth)full(true);
   }catch(e){node=null;going=null;g.disabled=false;g.firstElementChild.textContent="Try again";say("The sound could not start: "+(e&&e.message||e))}};

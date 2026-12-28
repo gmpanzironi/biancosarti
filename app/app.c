@@ -33,6 +33,7 @@ static void par_midi(uint32_t p, uint32_t v, uint32_t steps)      /* a controlle
 }
 /* DREAMS: its first seven white keys take a part out, or put it back */
 static const uint8_t DR_KEY[DR_PARTS] = {0, 2, 4, 6, 7, 9, 11};
+#define DR_KEYS (1u << 0 | 1u << 2 | 1u << 4 | 1u << 6 | 1u << 7 | 1u << 9 | 1u << 11)
 static const char *const DR_NAME[DR_PARTS] = {"KICK", "HATS", "SNARE", "BASS", "SYNTH", "STRINGS", "RIFF"};
 static int32_t dr_part(int32_t key)
 {
@@ -88,9 +89,9 @@ static void midi_in(void)
             case 110: par_midi(P_DSTYLE, d2, 3); break;
             case 111: par_midi(P_DRIFF, d2, 0); break;
             case 112: par_midi(P_DSPACE, d2, 0); break;
-            case 113: if (par[P_VOICE] == V_DREAMS) dr_run = d2 >= 64u; ui_par++; break;
-            case 114: if (d2 >= 64u) dr_next = 1; break;
-            case 115: if (d2 >= 64u) dr_break = 1; break;
+            case 113: if (par[P_VOICE] == V_DREAMS) { if (d2 >= 64u && !dr_run) dr_seed = plat_ms() ^ dr_seed * 31u; dr_run = d2 >= 64u; } ui_par++; break;
+            case 114: if (d2 >= 64u && dr_run) dr_next = 1; break;
+            case 115: if (d2 >= 64u && dr_run) dr_break = 1; break;
             default: break;
             }
         }
@@ -460,6 +461,7 @@ static void input(void)
     }
     plat_glow(1);
     plat_leds(lit, keys);
+    plat_lights_mid(0, par[P_VOICE] == V_DREAMS ? DR_KEYS & ~keys : 0u);    /* a part that is out: its key stays half lit, easy to find */
 }
 void app_input_only(void) { input(); }
 
