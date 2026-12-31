@@ -17,7 +17,7 @@ k = room.index('let dead=true'); room = room[:k] + room[room.index('// the fores
 room = '''<script>{const $=i=>document.getElementById(i);
 ''' + room + '''let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(stage,120)});new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(stage,60)}).observe($("hero"));stage();
 let tk=0;if(!still)setInterval(()=>{if(!seen||document.hidden)return;tk++;curtain(tk*.125);cx.putImageData(img,0,0,0,0,cw,hz)},125)}</script>'''
-note = '''<p class="beta"><strong>For testers only.</strong> This beta has never run on a real FM-1. Install it at your own risk, and only if you already know how to recover yours.</p>
+note = '''<p class="beta"><strong>This is a beta.</strong> It runs on a real FM-1, a newer one with the M-VAVE logo under the screen. Install it at your own risk.</p>
 ''' if beta else ''
 lang = cut('  <button type="button" class="lang"', '  <h1>')
 cut('  <h1>', '  <p data-t="intro">')

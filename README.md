@@ -7,8 +7,8 @@ Eight classic keyboards for the M-VAVE FM-1, and a techno set that plays itself.
 Conceived and developed by Gian Marco Panzironi, Rome 2026
 ([Instagram](https://www.instagram.com/gianmarcomelispanzironi/), [Bandcamp](https://biancosarti.bandcamp.com/)).
 
-> **Status: not tested on a real FM-1 yet.** It runs in the simulator and in the browser. Testers are welcome: open an
-> issue. Install a test build only if you know how to put another firmware back.
+> **Status: beta.** It runs on a real FM-1, a newer one with the M-VAVE logo under the screen. If something is not right on
+> yours, open an [issue](https://github.com/gmpanzironi/biancosarti/issues).
 
 ## Sounds
 
