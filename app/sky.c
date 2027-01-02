@@ -46,12 +46,16 @@ static struct { int16_t x, y; } tip[2];
 static float cYw, sYw, cR, sR, cP, sP, cT, sT, OX, OY;
 static uint8_t ix[N * H] PLAT_POOL, id[N * H] PLAT_POOL, sh[N * H] PLAT_POOL;
 static int16_t zb[N * H] PLAT_POOL;
+static uint8_t GRAIN[32768] PLAT_POOL;    /* (in RAM: the flash's cache is the sound's) */
+#define HOT PLAT_RAM_CODE __attribute__((noinline))
+#define AI inline __attribute__((always_inline))
+static int16_t pb[4];                    /* the plane's box */
 #define NEAR_ 0x80u
 #define ZS 8000.0f
 
 static uint32_t srnd(void) { return srng = srng * 1664525u + 1013904223u; }
 static float sm(float x) { x = fm_clampf(x, 0.0f, 1.0f); return x * x * (3.0f - 2.0f * x); }
-static uint32_t gr(int32_t x, int32_t y) { return GRAIN[((uint32_t)y & 255u) << 8 | ((uint32_t)x & 255u)]; }
+static AI uint32_t gr(int32_t x, int32_t y) { return GRAIN[((uint32_t)y & 127u) << 8 | ((uint32_t)x & 255u)]; }
 uint32_t sky_grain(int32_t x, int32_t y) { return gr(x, y); }
 static uint8_t prob(float x) { return (uint8_t)fm_clampf(x * 256.0f, 0.0f, 255.0f); }
 uint16_t sky_ink(uint32_t i) { uint16_t v = out[i]; return (uint16_t)(v << 8 | v >> 8); }
@@ -106,8 +110,20 @@ static int32_t up(float x) { return (int32_t)(fm_floorf(x) + 1.0f); }
 static void faces(void)
 {
     uint32_t i;
-    for (i = 0, ntri = 0; i < NVX; i++)
+    pb[0] = pb[2] = 999;
+    pb[1] = pb[3] = -999;
+    for (i = 0, ntri = 0; i < NVX; i++) {
+        int32_t x, y;
         P[i] = turn(VX[i][0], VX[i][1], VX[i][2]);
+        x = (int32_t)P[i].x;
+        y = (int32_t)P[i].y;
+        pb[0] = (int16_t)(x - 3 < pb[0] ? x - 3 : pb[0]);
+        pb[1] = (int16_t)(x + 3 > pb[1] ? x + 3 : pb[1]);
+        pb[2] = (int16_t)(y - 3 < pb[2] ? y - 3 : pb[2]);
+        pb[3] = (int16_t)(y + 3 > pb[3] ? y + 3 : pb[3]);
+    }
+    pb[0] = pb[0] < 1 ? 1 : pb[0];
+    pb[1] = pb[1] > N - 2 ? N - 2 : pb[1];
     for (i = 0; i < NFC; i++) {
         p3 A = P[FC[i].a], B = P[FC[i].b], C = P[FC[i].c];
         float ar = (B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y), ux, uy, uz, vx, vy, vz, nx, ny, nz, l, s, e;
@@ -151,6 +167,8 @@ void sky_begin(float dt, uint32_t home, uint32_t beat, uint32_t kicks, int32_t m
     int32_t x;
     float t, yw, rl, pt, tl;
     if (star[0].a == 0) {                /* the first time */
+        for (i = 0; i < 32768u; i++)
+            GRAIN[i] = GRAINF[i];
         for (i = 0; i < 60u; i++) {
             star[i].x = (int16_t)(srnd() >> 8 & 0xFFFFu) ;
             star[i].x = (int16_t)((uint32_t)star[i].x % 240u);
@@ -277,7 +295,7 @@ void sky_begin(float dt, uint32_t home, uint32_t beat, uint32_t kicks, int32_t m
     }
 }
 
-static void raster(int32_t y0)           /* rows y0 - 1 .. y0 + BAND into id, sh, zb */
+static HOT void raster(int32_t y0)           /* rows y0 - 1 .. y0 + BAND into id, sh, zb */
 {
     uint32_t i;
     int32_t lo = y0 - 1, hi = y0 + BAND, x, y;
@@ -298,24 +316,19 @@ static void raster(int32_t y0)           /* rows y0 - 1 .. y0 + BAND into id, sh
         }
     }
 }
-static inline int32_t edge(int32_t a, int32_t b, uint32_t g, int32_t z)
+static AI int32_t edge(int32_t a, int32_t b, uint32_t g, int32_t z)
 {
     return !id[a] || !id[b] || (id[a] != g && zb[a] < z) || (id[b] != g && zb[b] < z);
 }
-void sky_band(uint16_t *px, int32_t y0)
+static HOT void rows(int32_t y0)
 {
-    int32_t x, y, k, lo = y0 - 1;
-    uint32_t i;
-    memset(id, 0, sizeof id);
-    for (k = 0; k < N * H; k++)
-        zb[k] = -32768;
-    raster(y0);
+    int32_t x, y;
     /* clouds and sky, from the front */
     for (y = 0; y < BAND; y++) {
         int32_t Y = y + y0;
         uint8_t *o = ix + (y + 1) * N;
-        const uint8_t *g = GRAIN + (((uint32_t)Y & 255u) << 8), *gb = GRAIN + (((uint32_t)(Y + 50) & 255u) << 8), *g1 = GRAIN + (((uint32_t)(Y + 77) & 255u) << 8),
-                      *g2 = GRAIN + (((uint32_t)(Y + 154) & 255u) << 8);
+        const uint8_t *g = GRAIN + (((uint32_t)Y & 127u) << 8), *gb = GRAIN + (((uint32_t)(Y + 50) & 127u) << 8), *g1 = GRAIN + (((uint32_t)(Y + 77) & 127u) << 8),
+                      *g2 = GRAIN + (((uint32_t)(Y + 154) & 127u) << 8);
         if (Y < 96) {                    /* (no cloud comes this high) */
             for (x = 0; x < N; x++) {
                 int32_t d = Y - skyb[x] + 64;
@@ -342,6 +355,46 @@ void sky_band(uint16_t *px, int32_t y0)
             }
         }
     }
+}
+static HOT void skin(int32_t y0)
+{
+    int32_t x, y, k, lo = y0 - 1;
+    for (y = y0 < 1 ? 1 : y0; y < y0 + BAND && y < N - 1; y++)
+        for (x = pb[0], k = (y - lo) * N + x; x <= pb[1]; x++, k++) {
+            uint32_t g = id[k], s, n;
+            if (ix[k] & NEAR_)
+                continue;
+            if (!g) {
+                if (id[k - 1] | id[k + 1] | id[k - N] | id[k + N])
+                    ix[k] = 6;
+                continue;
+            }
+            if (g != 1u && (edge(k - 1, k + 1, g, zb[k] - 80) || edge(k - N, k + N, g, zb[k] - 80))) {
+                ix[k] = 7;
+                continue;
+            }
+            s = sh[k];
+            n = gr(x + 13, y + 40);
+            ix[k] = s > 137u ? ((s - 137u) * 13u / 5u + 64u > n ? 7 : 8) : (s * 7u / 4u + 15u > n ? 8 : 9);
+        }
+}
+static HOT void inks(uint16_t *px)
+{
+    int32_t k;
+    for (k = 0; k < N * BAND; k++)
+        px[k] = out[ix[k + N] & 15u];
+}
+void sky_put(uint16_t *px) { PLAT_FAR(inks)(px); }
+void sky_draw(int32_t y0)
+{
+    int32_t x, y, k, lo = y0 - 1;
+    uint32_t i;
+    memset(id, 0, sizeof id);
+    if (pb[3] >= y0 - 1 && pb[2] <= y0 + BAND) {
+        memset(zb, 0x80, sizeof zb);     /* (far away) */
+        PLAT_FAR(raster)(y0);
+    }
+    PLAT_FAR(rows)(y0);
     for (i = 0; i < 60u; i++)
         if (star[i].y >= y0 && star[i].y < y0 + BAND) {
             uint8_t *o = &ix[(star[i].y - lo) * N + star[i].x];
@@ -371,24 +424,8 @@ void sky_band(uint16_t *px, int32_t y0)
                     ix[k] = 3;
             }
     }
-    for (y = y0 < 1 ? 1 : y0; y < y0 + BAND && y < N - 1; y++)
-        for (x = 1, k = (y - lo) * N + 1; x < N - 1; x++, k++) {
-            uint32_t g = id[k], s, n;
-            if (ix[k] & NEAR_)
-                continue;
-            if (!g) {
-                if (id[k - 1] | id[k + 1] | id[k - N] | id[k + N])
-                    ix[k] = 6;
-                continue;
-            }
-            if (g != 1u && (edge(k - 1, k + 1, g, zb[k] - 80) || edge(k - N, k + N, g, zb[k] - 80))) {
-                ix[k] = 7;
-                continue;
-            }
-            s = sh[k];
-            n = gr(x + 13, y + 40);
-            ix[k] = s > 137u ? ((s - 137u) * 13u / 5u + 64u > n ? 7 : 8) : (s * 7u / 4u + 15u > n ? 8 : 9);
-        }
+    if (pb[3] >= y0 && pb[2] < y0 + BAND)
+        PLAT_FAR(skin)(y0);
     for (i = 0; i < 26u; i++) {
         x = win[i].x;
         y = win[i].y;
@@ -414,6 +451,4 @@ void sky_band(uint16_t *px, int32_t y0)
                             ix[(y - lo) * N + x] = 10;
                     }
         }
-    for (k = 0; k < N * BAND; k++)
-        px[k] = out[ix[k + N] & 15u];
 }

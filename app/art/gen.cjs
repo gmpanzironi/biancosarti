@@ -18,7 +18,9 @@ h+=`enum { K_KICK, K_SNARE, K_HAT, K_OPEN, K_CRASH, K_LOW, K_MID, K_HIGH, NKIT }
 h+=`static const float ORGT[513] = {\n${L([...tb,tb[0]].map(v=>(v/pk).toFixed(5)+'f'),12)}};\n`;
 fs.writeFileSync(path.join(__dirname,'..','kit.h'),h);
 let g='/* made by art/gen.cjs */\n#pragma once\n#include <stdint.h>\n';
-g+=`static const uint8_t GRAIN[65536] = {\n${L(Array.from(P.GR,v=>Math.min(255,Math.floor(v*256))))}};\n`;
+// (the sketch's grain is 256 x 256: here 256 x 128, to live in RAM)
+const GR2=(()=>{const X=256,Y=128,n=X*Y,W=Float32Array.from({length:n},R),bl=r=>{const k=[];let z=0;for(let i=-4;i<=4;i++){k.push(Math.exp(-i*i/(2*r*r)));z+=k[i+4]}const b=new Float32Array(n),c=new Float32Array(n);for(let y=0;y<Y;y++)for(let x=0;x<X;x++){let v=0;for(let i=-4;i<=4;i++)v+=k[i+4]*W[y*X+((x+i)&255)];b[y*X+x]=v/z}for(let y=0;y<Y;y++)for(let x=0;x<X;x++){let v=0;for(let i=-4;i<=4;i++)v+=k[i+4]*b[((y+i)&127)*X+x];c[y*X+x]=v/z}return c};const a=bl(.85),b=bl(2.1),d=a.map((v,i)=>v-b[i]),o=Array.from(d.keys()).sort((p,q)=>d[p]-d[q]),g=new Float32Array(n);o.forEach((k,r)=>g[k]=(r+.5)/n);return g})();
+g+=`static const uint8_t GRAINF[32768] = {\n${L(Array.from(GR2,v=>Math.min(255,Math.floor(v*256))))}};\n`;
 g+=`static const uint8_t CLOUD[3][1024] = {${P.CP.map(p=>'{'+Array.from(p,v=>Math.round(v)).join(',')+'}').join(',\n')}};\n`;
 const key=new Map(),V=[],rem=P.V3.map(v=>{const k=v.map(x=>x.toFixed(4)).join();if(!key.has(k)){key.set(k,V.length);V.push(v)}return key.get(k)});
 g+=`#define NVX ${V.length}u\n#define NFC ${P.FC.length}u\nstatic const float VX[NVX][3] = {${V.map(v=>'{'+v.map(x=>x.toFixed(4)+'f').join(',')+'}').join(',')}};\n`;

@@ -14,6 +14,8 @@ void *memset(void *d, int c, unsigned n);
 #include "kit.h"
 
 #define BK 32u
+#define HOT PLAT_RAM_CODE __attribute__((noinline))      /* (out of the flash: the picture's code and ours would fight over its cache) */
+#define AI inline __attribute__((always_inline))
 volatile uint8_t par[NPAR];
 volatile uint32_t eng_run, eng_kicks, seen[NSEEN], seen_w;
 uint32_t pedal;
@@ -37,7 +39,7 @@ typedef struct {                         /* a recording: its start, then a loop,
     int16_t note, key;
     uint32_t age, done, ix, blk;
     const pcm_reg_t *r;
-    float buf[35], fr, inc, l1, l2, lev, amp, env, pan, lp, lq, cut;
+    float buf[35], fr, inc, l1, l2, lev, amp, env, pan, lp, lq, cut, pk;
 } pv_t;
 typedef struct { float ic1, ic2; } svf_t;
 typedef struct {
@@ -61,7 +63,7 @@ static int32_t key;                      /* the key being played: its note may h
 static float bl[BK], br[BK], in_[BK], dr_[BK], ba_[BK], ec_[BK];  /* (in: what goes to the room) */
 static float pl, pr;                     /* a stolen voice's last value, let down gently */
 
-static void pcm_block(pv_t *p)           /* the next 32 samples: 2 to 4 bits each, over one of 16 predictors */
+static HOT void pcm_block(pv_t *p)           /* the next 32 samples: 2 to 4 bits each, over one of 16 predictors */
 {
     const pcm_reg_t *r = p->r;
     const uint8_t *d;
@@ -112,12 +114,12 @@ static float pcm_db(const pcm_reg_t *r, float t)
     b = r->env[i - 1u];
     return a + (b - a) * (t - T[i - 1u]) / (T[i] - T[i - 1u]);
 }
-static inline float th(float x)
+static AI float th(float x)
 {
     x = fm_clampf(x, -3.0f, 3.0f);
     return x * (27.0f + x * x) / (27.0f + 9.0f * x * x);
 }
-static inline float blep(float t, float dt)
+static AI float blep(float t, float dt)
 {
     if (t < dt) {
         t = t / dt;
@@ -159,7 +161,7 @@ static void rhodes_on(int32_t n, float v, float pan, uint32_t mine)
     p->ix = p->blk = p->done = 0;
     for (i = 0; i < 35u; i++)
         p->buf[i] = 0.0f;
-    pcm_block(p);
+    PLAT_FAR(pcm_block)(p);
     p->amp = v * 0.42f * (n > 76 ? 1.5f : n > 62 ? 1.25f : 0.85f) * r->gain * 1.85f / 32768.0f;
     p->env = 1.0f;
     p->lev = p->amp;
@@ -170,19 +172,10 @@ static void rhodes_on(int32_t n, float v, float pan, uint32_t mine)
     p->age = ++age;
     p->on = 1;
 }
-static void rhodes_run(pv_t *p)
+static HOT void rhodes_mix(pv_t *p, float lv, float dl, float c)
 {
-    float t = (float)p->done * p->r->isr, lev, lv = p->lev, dl, c, pk = 0.0f, fr = p->fr, lp = p->lp, lq = p->lq, l = 1.0f - p->pan, r = 1.0f + p->pan;
+    float pk = 0.0f, fr = p->fr, inc = p->inc, lp = p->lp, lq = p->lq, l = 1.0f - p->pan, r = 1.0f + p->pan;
     uint32_t i, ix = p->ix;
-    if (p->mine && !p->held && !pedal)   /* let go: a long, soft damper */
-        p->env *= fall(0.9f);
-    else if (t > 14.0f)                  /* a low note would ring for a minute */
-        p->env *= fall(5.0f);
-    lev = fm_db2lin(pcm_db(p->r, t)) * p->amp * p->env;
-    if (!p->done)
-        lv = lev;
-    dl = (lev - lv) * (1.0f / (float)BK);
-    c = lp_of(p->cut * fm_exp2f(knob(P_LIGHT) * 1.9f));
     for (i = 0; i < BK; i++) {
         const float *b = p->buf + ix;
         float b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3], d = b1 - b2, d1 = 0.5f * (b2 - b0), d3 = 0.5f * (b3 - b0) + 1.5f * d;
@@ -193,9 +186,9 @@ static void rhodes_run(pv_t *p)
         lp += (lq - lp) * c;
         bl[i] += lp * l;
         br[i] += lp * r;
-        y = fm_fabsf(lp);
+        y = lp < 0.0f ? -lp : lp;
         pk = y > pk ? y : pk;
-        for (fr += p->inc; fr >= 1.0f; fr -= 1.0f) {
+        for (fr += inc; fr >= 1.0f; fr -= 1.0f) {
             p->done++;
             if (++ix >= 32u) {
                 ix = 0;
@@ -203,12 +196,25 @@ static void rhodes_run(pv_t *p)
             }
         }
     }
+    p->pk = pk;
     p->lev = lv;
     p->fr = fr;
     p->lp = lp;
     p->lq = lq;
     p->ix = ix;
-    if (t > 0.3f && pk < 2e-5f)
+}
+static void rhodes_run(pv_t *p)
+{
+    float t = (float)p->done * p->r->isr, lev, lv = p->lev;
+    if (p->mine && !p->held && !pedal)   /* let go: a long, soft damper */
+        p->env *= fall(0.9f);
+    else if (t > 14.0f)                  /* a low note would ring for a minute */
+        p->env *= fall(5.0f);
+    lev = fm_db2lin(pcm_db(p->r, t)) * p->amp * p->env;
+    if (!p->done)
+        lv = lev;
+    PLAT_FAR(rhodes_mix)(p, lv, (lev - lv) * (1.0f / (float)BK), lp_of(p->cut * fm_exp2f(knob(P_LIGHT) * 1.9f)));
+    if (t > 0.3f && p->pk < 2e-5f)
         p->on = 0;
 }
 
@@ -266,6 +272,16 @@ static inline float svl(svf_t *s, const svc_t *c, float x, float *bp)
     *bp = v1;
     return v2;
 }
+static HOT float saws(float *x, float ph, float dt, float w)
+{
+    uint32_t i;
+    for (i = 0; i < BK; i++) {
+        x[i] += w * (2.0f * ph - 1.0f - blep(ph, dt));
+        ph += dt;
+        ph -= ph >= 1.0f ? 1.0f : 0.0f;
+    }
+    return ph;
+}
 static void sus_run(sv_t *p)
 {
     static const float LFO[NINST][4] = {{0}, {5.9f, 5.9f}, {.51f, .63f, .57f, .6f}, {4.6f, 4.95f, 5.3f, 5.65f}, {0}, {0}};
@@ -307,11 +323,7 @@ static void sus_run(sv_t *p)
                 ph -= ph >= 1.0f ? 1.0f : 0.0f;
             }
         } else
-            for (i = 0; i < BK; i++) {
-                x[i] += w * (2.0f * ph - 1.0f - blep(ph, dt));
-                ph += dt;
-                ph -= ph >= 1.0f ? 1.0f : 0.0f;
-            }
+            ph = PLAT_FAR(saws)(x, ph, dt, w);
         p->ph[k] = ph;
     }
     g = e0 * p->amp;
@@ -692,16 +704,12 @@ static struct {
     float t1, t2, t3, topl, topr, env, dcx[2], dcy[2], master, kd, wet, echo, tape, dl, dr;
     float dp[6], df[3], da[3];
 } fx;
-static inline float i16(float x) { return fm_clampf(x * 24000.0f, -32700.0f, 32700.0f); }
+static AI float i16(float x) { x *= 24000.0f; return x < -32700.0f ? -32700.0f : x > 32700.0f ? 32700.0f : x; }
 #define UN (1.0f / 24000.0f)
-static void room(float *l, float *r)     /* in_: what it hears; ec_: the other echo; adds to l and r */
+static HOT void room_run(float *l, float *r, float g, uint32_t d)
 {
-    float T = 9.5f * fm_exp2f(knob(P_SPACE) * 0.9f), g = fm_exp2f(-9.9657843f * 2526.0f / (T * 22050.0f)), want;
-    uint32_t i, k, d;
-    fx.wet += (par[P_SPACE] * 0.02f - fx.wet) * 0.01f;
-    want = fm_minf(s16() * 1.5f, (float)KE - 2.0f);              /* (three sixteenths at half the rate) */
-    fx.kd += (want - fx.kd) * 0.004f;
-    d = (uint32_t)fx.kd;
+    uint32_t i, k;
+    float ew = 0.3f * (0.4f + 0.6f * fx.wet), wet = 0.20f * fx.wet;
     for (i = 0; i < BK; i += 2u) {
         float x = (in_[i] + in_[i + 1u]) * 0.5f, e = (ec_[i] + ec_[i + 1u]) * 0.5f * 0.55f, a, b, c, kl, kr, rv, o[8], s, L, R;
         /* the first echo: left, then right, round again */
@@ -749,11 +757,10 @@ static void room(float *l, float *r)     /* in_: what it hears; ec_: the other e
         R = o[1] - o[3] + o[5] + o[7];
         c = (L + R) * 0.5f;
         fx.hpl += (c - fx.hpl) * 0.022f;                         /* no mud */
-        L = (L - fx.hpl) * 0.20f * fx.wet;
-        R = (R - fx.hpl) * 0.20f * fx.wet;
-        s = 0.3f * (0.4f + 0.6f * fx.wet);
-        L += (a * 1.25f + b * 0.55f) * s + (kl * 1.2f + kr * 0.6f) * 0.8f;
-        R += (b * 1.25f + a * 0.55f) * s + (kr * 1.2f + kl * 0.6f) * 0.8f;
+        L = (L - fx.hpl) * wet;
+        R = (R - fx.hpl) * wet;
+        L += (a * 1.25f + b * 0.55f) * ew + (kl * 1.2f + kr * 0.6f) * 0.8f;
+        R += (b * 1.25f + a * 0.55f) * ew + (kr * 1.2f + kl * 0.6f) * 0.8f;
         l[i] += 0.5f * (fx.wl + L);
         r[i] += 0.5f * (fx.wr + R);
         l[i + 1u] += L;
@@ -761,6 +768,25 @@ static void room(float *l, float *r)     /* in_: what it hears; ec_: the other e
         fx.wl = L;
         fx.wr = R;
     }
+}
+static void room(float *l, float *r)     /* in_: what it hears; ec_: the other echo; adds to l and r */
+{
+    float T = 9.5f * fm_exp2f(knob(P_SPACE) * 0.9f);
+    fx.wet += (par[P_SPACE] * 0.02f - fx.wet) * 0.01f;
+    fx.kd += (fm_minf(s16() * 1.5f, (float)KE - 2.0f) - fx.kd) * 0.004f;     /* (three sixteenths at half the rate) */
+    PLAT_FAR(room_run)(l, r, fm_exp2f(-9.9657843f * 2526.0f / (T * 22050.0f)), (uint32_t)fx.kd);
+}
+static HOT float strike(float *l, float *r, const int16_t *d, float p, float n, float inc, float gl, float gr)
+{
+    uint32_t i, j;
+    for (i = 0; i < BK && p < n; i++, p += inc) {
+        float y;
+        j = (uint32_t)p;
+        y = (float)d[j] + (float)(d[j + 1u] - d[j]) * (p - (float)j);
+        l[i] += y * gl;
+        r[i] += y * gr;
+    }
+    return p;
 }
 static void drums(float *l, float *r)
 {
@@ -770,21 +796,9 @@ static void drums(float *l, float *r)
         s[0][i] = s[1][i] = 0.0f;
     for (k = 0; k < 10u; k++)
         if (dv[k].on) {
-            const int16_t *d = KITD + KIT[dv[k].k].off;
-            float p = dv[k].pos, n = (float)KIT[dv[k].k].n - 2.0f;
-            for (i = 0; i < BK; i++) {
-                uint32_t j = (uint32_t)p;
-                float y;
-                if (p >= n) {
-                    dv[k].on = 0;
-                    break;
-                }
-                y = (float)d[j] + (float)(d[j + 1u] - d[j]) * (p - (float)j);
-                s[0][i] += y * dv[k].l;
-                s[1][i] += y * dv[k].r;
-                p += dv[k].inc;
-            }
-            dv[k].pos = p;
+            float n = (float)KIT[dv[k].k].n - 2.0f;
+            dv[k].pos = PLAT_FAR(strike)(s[0], s[1], KITD + KIT[dv[k].k].off, dv[k].pos, n, dv[k].inc, dv[k].l, dv[k].r);
+            dv[k].on = dv[k].pos < n;
         }
     for (i = 0; i < BK; i++) {
         float a = s[0][i] * g, b = s[1][i] * g;
@@ -830,11 +844,23 @@ static void drums(float *l, float *r)
             sq.v = 0.0f;
     }
 }
+static float cos1(float a) { a += 0.25f; return fm_sin_turns(a - fm_floorf(a)); }
+static HOT void arrows(float *l, float *r, float s, float c, float ds, float dc)     /* a sine, from its angle and its step */
+{
+    uint32_t i;
+    for (i = 0; i < BK; i++) {
+        float q = c * dc - s * ds;
+        l[i] += s;
+        r[i] += s;
+        s = s * dc + c * ds;
+        c = q;
+    }
+}
 static void drone(float *l, float *r)
 {
     static const uint8_t N[3] = {38, 45, 53};
     static const float PER[3] = {19.3f, 27.1f, 31.7f};
-    uint32_t i, k;
+    uint32_t k;
     if (seqr.drone < 0.0005f)
         return;
     for (k = 0; k < 3u; k++) {
@@ -844,17 +870,12 @@ static void drone(float *l, float *r)
         fx.da[k] -= fx.da[k] >= 1.0f ? 1.0f : 0.0f;
         g = (.022f + .018f * fm_sin_turns(fx.da[k])) * seqr.drone;
         f = fx.df[k];
-        for (i = 0; i < BK; i++) {
-            float y = (fm_sin_turns(a) + fm_sin_turns(b)) * g;
-            l[i] += y;
-            r[i] += y;
-            a += f;
-            a -= a >= 1.0f ? 1.0f : 0.0f;
-            b += f * 1.00289f;
-            b -= b >= 1.0f ? 1.0f : 0.0f;
-        }
-        fx.dp[2u * k] = a;
-        fx.dp[2u * k + 1u] = b;
+        PLAT_FAR(arrows)(l, r, fm_sin_turns(a) * g, cos1(a) * g, fm_sin_turns(f), cos1(f));
+        PLAT_FAR(arrows)(l, r, fm_sin_turns(b) * g, cos1(b) * g, fm_sin_turns(f * 1.00289f), cos1(f * 1.00289f));
+        a += f * (float)BK;
+        b += f * 1.00289f * (float)BK;
+        fx.dp[2u * k] = a - fm_floorf(a);
+        fx.dp[2u * k + 1u] = b - fm_floorf(b);
     }
 }
 static inline float knee(float x)
@@ -864,6 +885,32 @@ static inline float knee(float x)
         return x;
     a = 0.7f + 0.25f * th((a - 0.7f) * 4.0f);
     return x < 0.0f ? -a : a;
+}
+static HOT float tape(float *l, float *r, float w0, float dw, float c)   /* gives the loudest sample */
+{
+    float pk = 0.0f;
+    uint32_t k;
+    for (k = 0; k < BK; k++) {
+        uint32_t a = fx.tw & 1023u, j;
+        float fr, x;
+        tap[0][a] = l[k];
+        tap[1][a] = r[k];
+        w0 += dw;
+        j = (uint32_t)w0;
+        fr = w0 - (float)j;
+        x = tap[0][(a - j) & 1023u] * (1.0f - fr) + tap[0][(a - j - 1u) & 1023u] * fr;
+        fx.topl += (x - fx.topl) * c;
+        l[k] = fx.topl;
+        x = tap[1][(a - j) & 1023u] * (1.0f - fr) + tap[1][(a - j - 1u) & 1023u] * fr;
+        fx.topr += (x - fx.topr) * c;
+        r[k] = fx.topr;
+        fx.tw++;
+        x = l[k] < 0.0f ? -l[k] : l[k];
+        pk = x > pk ? x : pk;
+        x = r[k] < 0.0f ? -r[k] : r[k];
+        pk = x > pk ? x : pk;
+    }
+    return pk;
 }
 void eng_render(int32_t *lr, uint32_t n, float gain)
 {
@@ -914,24 +961,7 @@ void eng_render(int32_t *lr, uint32_t n, float gain)
             dw = (w1 - w0) / (float)BK;
             fx.tape = w1;
             c = lp_of(8500.0f - 2600.0f * fm_maxf(0.0f, tp - 1.0f) * 0.5f);
-            for (k = 0; k < BK; k++) {
-                uint32_t a = fx.tw & 1023u, j;
-                float fr, x;
-                tap[0][a] = ol[k];
-                tap[1][a] = or_[k];
-                w0 += dw;
-                j = (uint32_t)w0;
-                fr = w0 - (float)j;
-                x = tap[0][(a - j) & 1023u] * (1.0f - fr) + tap[0][(a - j - 1u) & 1023u] * fr;
-                fx.topl += (x - fx.topl) * c;
-                ol[k] = fx.topl;
-                x = tap[1][(a - j) & 1023u] * (1.0f - fr) + tap[1][(a - j - 1u) & 1023u] * fr;
-                fx.topr += (x - fx.topr) * c;
-                or_[k] = fx.topr;
-                fx.tw++;
-                x = fm_maxf(fm_fabsf(ol[k]), fm_fabsf(or_[k]));
-                pk = x > pk ? x : pk;
-            }
+            pk = PLAT_FAR(tape)(ol, or_, w0, dw, c);
             fx.env += (pk - fx.env) * (pk > fx.env ? 0.2f : 0.003f);
             m = fx.env > 0.2f ? fm_exp2f(-0.6667f * fm_log2f(fx.env * 5.0f)) : 1.0f;     /* 3 : 1 over -14 dB */
             m *= 1.9f;

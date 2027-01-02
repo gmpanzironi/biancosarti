@@ -349,8 +349,9 @@ void app_frame(void)
         sky_begin((float)(d > 150u ? 150u : d) * 0.001f, par[P_HOME], eng_run ? par[P_DRUM] : 0u, eng_kicks, ui.on ? -1 : moon(ms));
     }
     for (y = 0; y < 240; y += BAND) {
+        sky_draw(y);                     /* (while the band before is still on its way to the panel) */
         cv_begin(240, BAND, C_BLACK);
-        sky_band(cv_px, y);
+        sky_put(cv_px);
         if (ui.on)
             title(y, (uint32_t)k);
         if (ui.msg_until && y < 72) {
