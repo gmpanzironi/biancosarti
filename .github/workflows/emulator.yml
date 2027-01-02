@@ -8,6 +8,9 @@ on:
       run:
         description: the build's run number (its id)
         required: true
+      test:
+        description: chip (does the sound keep up) or film (pictures a second)
+        default: chip
 permissions:
   contents: read
   actions: read
@@ -29,4 +32,4 @@ jobs:
           git checkout -q FETCH_HEAD
           cargo build --release -q -p fm1-live
       - name: Play it
-        run: python3 tests/chip.py emu/target/release/fm1-live "$(find pkg -name 'fernweh*.fwsc' | head -1)"
+        run: python3 tests/${{ inputs.test }}.py emu/target/release/fm1-live "$(find pkg -name 'fernweh*.fwsc' | head -1)"
