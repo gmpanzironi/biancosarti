@@ -1,0 +1,111 @@
+wait 3000
+master 4096
+tap PLAY
+wait 30000
+wav l_base.wav
+wait 30000
+wavstop
+tap PLAY
+wait 9000
+midi C0 00 00
+wait 300
+wav l_i0.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 01 00
+wait 300
+wav l_i1.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 02 00
+wait 300
+wav l_i2.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 03 00
+wait 300
+wav l_i3.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 04 00
+wait 300
+wav l_i4.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 05 00
+wait 300
+wav l_i5.wav
+midi 90 3E 64
+wait 500
+midi 90 45 64
+wait 500
+midi 90 48 64
+wait 500
+midi 90 4C 64
+wait 3000
+midi B0 7B 00
+wait 3000
+wavstop
+wait 7000
+midi C0 00 00
+tap ARP
+wait 12000
+wav l_moto.wav
+wait 34000
+wavstop
+tap ARP
+wait 8000
+wav l_kosm.wav
+wait 30000
+wavstop
+expect run 1

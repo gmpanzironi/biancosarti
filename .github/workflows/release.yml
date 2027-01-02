@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-# Builds BIANCOSARTI from source on GitHub with the shared FM-1 builder, which signs the package with build provenance.
+# Builds FERNWEH from source on GitHub with the shared FM-1 builder, which signs the package with build provenance.
 # A tag vX.Y makes a release (vX.Y-beta a prerelease); "Run workflow" by hand only builds and tests. After fm1-base's template.
 name: Build and attest firmware
 
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: biancosarti-release-${{ github.ref }}
+  group: fernweh-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TITLE: BIANCOSARTI
+          TITLE: FERNWEH
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != refs/tags/* ]]; then exit 0; fi
@@ -59,7 +59,7 @@ jobs:
       tests-block: true
       build: |
         set -euo pipefail
-        pkg=biancosarti
+        pkg=fernweh
         # the fonts' OpenType features (base/tools/gen_font.py): Pillow's raqm, which loads the system's FriBiDi
         sudo apt-get install -y -qq libfribidi0
         python3 -c "from PIL import features; assert features.check('raqm'), 'Pillow without raqm'"
@@ -82,7 +82,7 @@ jobs:
         cp app/build/firmware.json build/release-assets/
       test: |
         set -euo pipefail
-        pkg=biancosarti
+        pkg=fernweh
         [ -f "app/build/$pkg.fwsc" ]
         sh tests/run_tests.sh
       packages: build/release-assets/*

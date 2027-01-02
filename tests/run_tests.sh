@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 ./build.sh --host
 mkdir -p app/build/out
-for t in basic arp dreams stress demo screens; do
+for t in basic stress listen; do
     echo "== $t"
     app/build/host/*_host "app/tests/$t.txt" app/build/out
 done

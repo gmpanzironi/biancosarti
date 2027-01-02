@@ -5,34 +5,32 @@ the sound keeps up: tests/chip.py FM1-LIVE PACKAGE. "late" counts the audio bloc
 import json, os, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 LIVE, PKG = sys.argv[1:3]
-NAMES = ['CP70', 'Juno-106', 'Rhodes', 'Wurlitzer', 'Pianet T', 'Hammond B-3', 'Minimoog', 'Prophet-5']
-CHORD, FULL = [48, 55, 60, 64, 67], [36, 40, 43, 48, 52, 55, 60, 64, 67, 72, 76, 79]
+INST = ['Rhodes', 'organ', 'strings', 'voices', 'guitar', 'synth']
 CC = lambda c, v: 'B0%02X%02X' % (c, v)
-ALL = [CC(81, 80), CC(17, 60), CC(18, 90), CC(85, 60), CC(86, 90), CC(88, 60), CC(89, 90), CC(91, 100)]   # every effect on
-def run(name, voice, notes, first=(), mhz=240, ms=6000, chip='p25q80'):
-    d = tempfile.mkdtemp(); keys, t = ['2600:mC0%02X' % voice], 2620
+PLAY = CC(113, 127)
+UP = [CC(22, 127), CC(23, 127), CC(24, 127), CC(25, 127), CC(27, 127)]      # more notes, open, far, wobbly, fast
+def run(name, inst, notes, first=(), ms=8000, mhz=240, chip='p25q80', every=0):
+    d = tempfile.mkdtemp(); keys, t = ['2600:mC0%02X' % inst], 2620
     for m in first: keys.append(f'{t}:m{m}'); t += 5
     t = 3000
-    for n in notes: keys.append(f'{t}:m90{n:02X}64'); t += 12
-    def go(keys):
-        e = dict(os.environ, FM1_STRICT='1', FM1_BENCH_KEYS=','.join(keys), FM1_BENCH_WAV=d + '/a.raw', FM1_BENCH_JSON=d + '/j')
-        r = subprocess.run([LIVE, '--fwsc', PKG, '--bench', str(ms), '--mhz', str(mhz), '--flash-chip', chip], env=e, capture_output=True, text=True)
-        return r, json.load(open(d + '/j'))['starvedHalves'] if r.returncode == 0 else None
-    r, late = go(keys)
-    if late is None: return name, mhz, 'STOPPED: ' + (r.stderr or r.stdout)[-600:], None, None
+    for r in range(1 if not every else (ms - 3000) // every):
+        t = 3000 + r * every
+        for n in notes: keys.append(f'{t}:m90{n:02X}64'); t += 12
+        if every: keys += [f'{t + every // 2}:m80{n:02X}00' for n in notes]
+    keys.sort(key=lambda k: int(k.split(':')[0]))
+    e = dict(os.environ, FM1_STRICT='1', FM1_BENCH_KEYS=','.join(keys), FM1_BENCH_WAV=d + '/a.raw', FM1_BENCH_JSON=d + '/j')
+    r = subprocess.run([LIVE, '--fwsc', PKG, '--bench', str(ms), '--mhz', str(mhz), '--flash-chip', chip], env=e, capture_output=True, text=True)
+    if r.returncode: return name, 'STOPPED: ' + (r.stderr or r.stdout)[-600:], None, None, ''
+    j = json.load(open(d + '/j'))
     b = open(d + '/a.raw', 'rb').read(); a = struct.unpack('<%dh' % (len(b) // 2), b); tail = a[-2 * 44100 * 2:]
-    rms = (sum(x * x for x in tail) / len(tail)) ** .5
-    return name, mhz, late, rms, max(map(abs, tail))
-jobs = [('silence', 0, []), ('silence, 200 MHz', 0, [], (), 200)]
-for i, n in enumerate(NAMES): jobs += [(n + ', 5 notes', i, CHORD), (n + ', 12 notes, all effects', i, FULL, ALL)]
-# all 24 voices held by the pedal, every effect on: more than two hands; and the flash part of units sold since autumn 2026
-for i in (0, 1, 2, 3, 4): jobs += [(f'{NAMES[i]}, {k} notes, all effects', i, list(range(36, 36 + 2 * k, 2)), ALL + [CC(64, 127)]) for k in (16, 20, 24)]
-for i in (1, 6, 7): jobs.append((NAMES[i] + ', arpeggio, all effects', i, FULL, ALL + [CC(102, 127), CC(103, 127), CC(104, 127), CC(105, 127)]))
-# DECA-DANSE playing by itself, everything in: a minute as it comes, then three with every knob all the way up
-jobs.append(('DECA-DANSE, as it comes', 8, [], [CC(113, 127)], 240, 60000))
-jobs.append(('DECA-DANSE, all the way up', 8, [], [CC(106, 127), CC(108, 127), CC(111, 127), CC(112, 127), CC(113, 127)], 240, 180000))
-jobs.append(('the newer flash part, 5 notes', 0, CHORD, (), 240, 6000, 'uc25hq80'))
+    return name, j['starvedHalves'], (sum(x * x for x in tail) / len(tail)) ** .5, max(map(abs, tail)), json.dumps({k: v for k, v in j.items() if isinstance(v, (int, float))})
+CHORD, FULL = [50, 57, 62, 65, 69], [38, 45, 50, 53, 57, 62, 65, 69, 72, 74, 77, 81]
+jobs = [('silence', 0, []), ('PLAY, a minute', 0, [], [PLAY], 60000)]
+for i, n in enumerate(INST): jobs += [(n + ', 5 notes', i, CHORD), (n + ', 12 notes over PLAY', i, FULL, [PLAY, CC(64, 127)], 14000)]
+for b, n in ((60, 'motorik'), (120, 'kosmische')):
+    for i in (0, 2, 3, 5): jobs.append((f'{n}, {INST[i]}, 12 notes, all up', i, FULL, [PLAY, CC(21, b), CC(64, 127)] + UP, 24000, 240, 'p25q80', 2500))
+    jobs.append((n + ', as it comes', 0, [], [PLAY, CC(21, b)], 40000))
+jobs.append(('the newer flash part, motorik', 2, CHORD, [PLAY, CC(21, 60)], 14000, 240, 'uc25hq80'))
 with ThreadPoolExecutor(os.cpu_count()) as p: out = list(p.map(lambda j: run(*j), jobs))
-base = out[0][2]
-for n, mhz, late, rms, pk in out:
-    print(f'{n:38} late {late}  level {rms:.0f}  peak {pk}' if rms is not None else f'{n:38} {late}', flush=True)
+for n, late, rms, pk, j in out: print(f'{n:44} late {late}  level {rms:.0f}  peak {pk}' if rms is not None else f'{n:44} {late}', flush=True)
+print('the emulator says:', out[1][4])

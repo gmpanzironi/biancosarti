@@ -29,4 +29,4 @@ jobs:
           git checkout -q FETCH_HEAD
           cargo build --release -q -p fm1-live
       - name: Play it
-        run: python3 tests/chip.py emu/target/release/fm1-live "$(find pkg -name 'biancosarti*.fwsc' | head -1)"
+        run: python3 tests/chip.py emu/target/release/fm1-live "$(find pkg -name 'fernweh*.fwsc' | head -1)"

@@ -1,16 +1,17 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* BIANCOSARTI: this app's half of the contract with fm1-base (device/unity.c, host/plat_host.c) */
+/* FERNWEH: this app's half of the contract with fm1-base (device/unity.c, host/plat_host.c) */
 #pragma once
 #include <stdint.h>
 #include "plat.h"
 
-#define APP_NAME "BIANCOSARTI"
-#define APP_SPLASH_RGB RGB(255, 176, 84)
+#define APP_NAME "FERNWEH"
+#define APP_SPLASH_RGB RGB(248, 239, 220)
 #define APP_BLOCK 256u
 #define APP_TOUCH
-#define APP_SPLASH                        /* the flower: app_splash */
+#define APP_SPLASH
+#define APP_BATTERY_RAW                   /* the moon fills while it charges */
 void app_splash(void);
-#define APP_CANVAS_PX (240u * 52u)        /* the largest band drawn at once: the pool is for the sound */
+#define APP_CANVAS_PX (240u * 24u)        /* the picture goes out in ten bands: the pool is for the sound */
 
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u}
