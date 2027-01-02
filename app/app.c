@@ -330,7 +330,7 @@ void app_frame(void)
     int32_t y, k = 0;
     input();
     speak();
-    if (ms - ui.frame_at < 45u)
+    if (ms - ui.frame_at < 40u)
         return;
     ui.frame_at = ms;
     if (ui.on) {                         /* the name: in, a while, out; or until something happens */
